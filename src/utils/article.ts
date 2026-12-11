@@ -1,5 +1,5 @@
 import { Color, Icon, Image } from "@raycast/api";
-import { formatDate } from "./formatDate";
+import { formatDate, parseApiDate } from "./formatDate";
 import { Article, AuthorLike, TagLike } from "../api/type";
 
 const HTML_ENTITIES: Record<string, string> = {
@@ -86,6 +86,18 @@ export function resolvePublishedDate(article: Article): string {
   }
 
   return formatDate(timestamp);
+}
+
+/**
+ * The article's publication instant, or null when the API sent none, sent its
+ * "0001-01-01" no-date value, or sent something unparseable.
+ */
+export function getArticleDate(article: Article): Date | null {
+  const timestamp = article.data ?? article.time ?? "";
+  if (!timestamp || timestamp.includes(INVALID_DATE_PREFIX)) {
+    return null;
+  }
+  return parseApiDate(timestamp);
 }
 
 export function cleanDescription(description?: string): string {
