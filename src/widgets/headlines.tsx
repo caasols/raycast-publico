@@ -1,5 +1,8 @@
-import { Widget } from "@raycast/api";
+import { getPreferenceValues } from "@raycast/api";
+import { HeadlinesWidget } from "../components/HeadlinesWidget";
+import { resolveWidgetFeed } from "../widgetFeeds";
 
 export default function Headlines() {
-  return <Widget.List isLoading={false} />;
+  const { feed } = getPreferenceValues<Preferences.Widgets.Headlines>();
+  return <HeadlinesWidget feed={resolveWidgetFeed(feed)} />;
 }
