@@ -68,6 +68,36 @@ describe("stripHtml", () => {
   it("passes through plain text unchanged", () => {
     expect(stripHtml("no html here")).toBe("no html here");
   });
+
+  it("decodes decimal numeric entities, including astral emoji", () => {
+    // A live Culture title arrived as "&#129323; As melhores listas...".
+    expect(stripHtml("&#129323; As melhores listas")).toBe(
+      "\u{1F92B} As melhores listas",
+    );
+    expect(stripHtml("caf&#233;")).toBe("café");
+  });
+
+  it("decodes hex numeric entities", () => {
+    expect(stripHtml("&#x1F92B;")).toBe("\u{1F92B}");
+    expect(stripHtml("&#xE9;")).toBe("é");
+  });
+
+  it("leaves malformed or out-of-range numeric entities as written", () => {
+    // String.fromCodePoint throws RangeError past 0x10FFFF; a throw here
+    // would break rendering for every command and the widget.
+    expect(stripHtml("&#99999999; x")).toBe("&#99999999; x");
+    expect(stripHtml("&#x110000;")).toBe("&#x110000;");
+    expect(stripHtml("&#xZZ;")).toBe("&#xZZ;");
+  });
+
+  it("does not double-decode an escaped ampersand", () => {
+    // "&amp;#233;" is the literal text "&#233;", not an e-acute.
+    expect(stripHtml("&amp;#233;")).toBe("&#233;");
+  });
+
+  it("still decodes named entities alongside numeric ones", () => {
+    expect(stripHtml("a &amp; b &#39;c&#39;")).toBe("a & b 'c'");
+  });
 });
 
 // --- getArticleUrl ---
