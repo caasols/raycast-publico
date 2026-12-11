@@ -1,13 +1,7 @@
-import {
-  Action,
-  ActionPanel,
-  Icon,
-  LaunchType,
-  Widget,
-  launchCommand,
-} from "@raycast/api";
+import { Action, ActionPanel, Icon, Widget } from "@raycast/api";
 import { useCachedPromise } from "@raycast/utils";
 import { WIDGET_ITEM_LIMIT, WidgetFeed } from "../widgetFeeds";
+import { PUBLICO_HOME, openBrowseCommand } from "../widgetActions";
 import {
   getArticleDate,
   getArticleIcon,
@@ -18,19 +12,12 @@ import { formatAge } from "../utils/formatDate";
 import { getErrorMessage } from "../utils/errors";
 import { UNTITLED_ARTICLE } from "../constants";
 
-const PUBLICO_HOME = "https://www.publico.pt";
-
 function BrowseAction({ feed }: { feed: WidgetFeed }) {
   return (
     <Action
       title={`Open Browse ${feed.label}`}
       icon={Icon.List}
-      onAction={() =>
-        launchCommand({
-          name: feed.browseCommand,
-          type: LaunchType.UserInitiated,
-        })
-      }
+      onAction={() => openBrowseCommand(feed)}
     />
   );
 }
