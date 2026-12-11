@@ -14,6 +14,7 @@ Público is a Portuguese daily newspaper. This extension talks to Público's pub
 
 - Browse the latest articles and the ones Público is currently featuring
 - Jump straight to any of 34 Público sections, each as its own root command
+- Keep Público's headlines at the top of Raycast with a widget
 - Search by topic, person, place, or team, and get the articles filed under it
 - See each article's summary, author, publication date, and topic tags without leaving the list
 - Copy an article's URL or title, or open it in your browser, without leaving the list
@@ -52,7 +53,13 @@ Each section is its own root command, named `Browse <Section>`, so you can bind 
 
 Six keep their Portuguese names because they are Público mastheads rather than generic sections: `P3` (youth), `Ípsilon` (culture), `Fugas` (travel), `Azul` (oceans), `Ecosfera` (climate), and `Ímpar` (lifestyle). Each is still findable in English, since typing `travel`, `culture`, or `climate` surfaces them.
 
-The list lives in `src/sections.json`. To add or remove one, edit that file and run `npm run generate:sections`, which rewrites both the command components and the `commands` block in `package.json`.
+The list lives in `src/sections.json`. To add or remove one, edit that file and run `npm run generate:sections`, which rewrites the command components, the `commands` block in `package.json`, and the widget's feed list.
+
+## Widget
+
+The Público widget puts up to 12 headlines at the top of Raycast, each with its picture and how long ago it was published (`12m`, `5h`, `3d`, then the date). Add it from `Manage Widgets`.
+
+It shows `Latest` by default. To follow something else, open the card's menu, choose `Configure Widget`, and pick `Popular` or any of the 34 sections. Click a headline to open it in your browser; its menu also copies the link or title, or opens the matching `Browse` command. The widget refreshes every 15 minutes.
 
 ## Preferences
 
