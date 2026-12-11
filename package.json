@@ -484,6 +484,170 @@
       ]
     }
   ],
+  "widgets": [
+    {
+      "name": "headlines",
+      "title": "Público",
+      "description": "The latest Público headlines, or any section you choose, at the top of Raycast.",
+      "interval": "15m",
+      "preferences": [
+        {
+          "name": "feed",
+          "title": "Feed",
+          "description": "Which Público feed the widget shows.",
+          "type": "dropdown",
+          "required": false,
+          "default": "latest",
+          "data": [
+            {
+              "title": "Latest",
+              "value": "latest"
+            },
+            {
+              "title": "Popular",
+              "value": "popular"
+            },
+            {
+              "title": "Politics",
+              "value": "politica"
+            },
+            {
+              "title": "World",
+              "value": "mundo"
+            },
+            {
+              "title": "Economy",
+              "value": "economia"
+            },
+            {
+              "title": "Society",
+              "value": "sociedade"
+            },
+            {
+              "title": "Science",
+              "value": "ciencia"
+            },
+            {
+              "title": "Technology",
+              "value": "tecnologia"
+            },
+            {
+              "title": "Culture",
+              "value": "cultura"
+            },
+            {
+              "title": "Sports",
+              "value": "desporto"
+            },
+            {
+              "title": "Opinion",
+              "value": "opiniao"
+            },
+            {
+              "title": "Local",
+              "value": "local"
+            },
+            {
+              "title": "Lisbon",
+              "value": "lisboa"
+            },
+            {
+              "title": "Porto",
+              "value": "porto"
+            },
+            {
+              "title": "Europe",
+              "value": "europa"
+            },
+            {
+              "title": "Brazil",
+              "value": "brasil"
+            },
+            {
+              "title": "Media",
+              "value": "media"
+            },
+            {
+              "title": "Education",
+              "value": "educacao"
+            },
+            {
+              "title": "Health",
+              "value": "saude"
+            },
+            {
+              "title": "Environment",
+              "value": "ambiente"
+            },
+            {
+              "title": "Azul",
+              "value": "azul"
+            },
+            {
+              "title": "Ecosfera",
+              "value": "ecosfera"
+            },
+            {
+              "title": "Parliament",
+              "value": "parlamento"
+            },
+            {
+              "title": "People",
+              "value": "gente"
+            },
+            {
+              "title": "Ímpar",
+              "value": "impar"
+            },
+            {
+              "title": "P3",
+              "value": "p3"
+            },
+            {
+              "title": "Ípsilon",
+              "value": "ipsilon"
+            },
+            {
+              "title": "Fugas",
+              "value": "fugas"
+            },
+            {
+              "title": "Travel",
+              "value": "viagens"
+            },
+            {
+              "title": "Food",
+              "value": "gastronomia"
+            },
+            {
+              "title": "Home",
+              "value": "casa"
+            },
+            {
+              "title": "Cars",
+              "value": "automoveis"
+            },
+            {
+              "title": "Multimedia",
+              "value": "multimedia"
+            },
+            {
+              "title": "Videos",
+              "value": "videos"
+            },
+            {
+              "title": "Podcasts",
+              "value": "podcasts"
+            },
+            {
+              "title": "Photo Gallery",
+              "value": "fotogaleria"
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "preferences": [
     {
       "name": "maxArticles",

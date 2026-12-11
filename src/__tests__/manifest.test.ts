@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { LATEST_FEED, POPULAR_FEED } from "../widgetFeeds";
 
 // Guards between the section registry and the manifest. Vitest runs from the
 // project root, and `__dirname` is unreliable under its ESM transform, so
@@ -18,8 +19,25 @@ interface ManifestCommand {
   keywords?: string[];
 }
 
+interface ManifestPreference {
+  name: string;
+  title: string;
+  type: string;
+  required: boolean;
+  default: string;
+  data: Array<{ title: string; value: string }>;
+}
+
+interface ManifestWidget {
+  name: string;
+  title: string;
+  interval?: string;
+  preferences?: ManifestPreference[];
+}
+
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
   commands: ManifestCommand[];
+  widgets?: ManifestWidget[];
 };
 const sections = JSON.parse(
   readFileSync(join(ROOT, "src", "sections.json"), "utf8"),
@@ -42,5 +60,43 @@ describe("section commands match the registry", () => {
       })
       .map((section) => section.slug);
     expect(drifted).toEqual([]);
+  });
+});
+
+describe("headlines widget", () => {
+  const widget = pkg.widgets?.find((w) => w.name === "headlines");
+
+  it("is declared with the spec's values", () => {
+    expect(widget).toMatchObject({ title: "Público", interval: "15m" });
+    expect(widget?.preferences).toHaveLength(1);
+    expect(widget?.preferences?.[0]).toMatchObject({
+      name: "feed",
+      title: "Feed",
+      type: "dropdown",
+      required: false,
+      default: LATEST_FEED,
+    });
+  });
+
+  it("offers Latest, Popular, then every registry section in order", () => {
+    // generate-sections.mjs writes this list; the registry is the source.
+    expect(widget?.preferences?.[0].data).toEqual([
+      { title: "Latest", value: LATEST_FEED },
+      { title: "Popular", value: POPULAR_FEED },
+      ...sections.map((s) => ({ title: s.title, value: s.slug })),
+    ]);
+  });
+
+  it("never lets a section slug collide with a reserved feed value", () => {
+    const slugs = sections.map((s) => s.slug);
+    expect(slugs).not.toContain(LATEST_FEED);
+    expect(slugs).not.toContain(POPULAR_FEED);
+  });
+
+  it("has a source file for every declared widget", () => {
+    const missing = (pkg.widgets ?? [])
+      .map((w) => `src/widgets/${w.name}.tsx`)
+      .filter((path) => !existsSync(join(ROOT, path)));
+    expect(missing).toEqual([]);
   });
 });
