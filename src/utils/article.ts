@@ -243,7 +243,7 @@ const DETAIL_PHOTO_GAP = 12;
 const DETAIL_TITLE_HEIGHT = 72;
 
 // One transparent pixel. Raycast drops `data:` images that are not PNG.
-const TRANSPARENT_PIXEL =
+export const TRANSPARENT_PIXEL =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOoqKhgAAAEPQFpm6oNkwAAAABJRU5ErkJggg==";
 
 /** An invisible image that keeps space free. Raycast strips styles. */

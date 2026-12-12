@@ -12,6 +12,7 @@ import {
   stripHtml,
   DEFAULT_METADATA_PLACEHOLDER,
   resolvePublishedDate,
+  TRANSPARENT_PIXEL,
 } from "../utils/article";
 import { MAX_TAGS, SUMMARY_PLACEHOLDER, UNTITLED_ARTICLE } from "../constants";
 
@@ -20,6 +21,29 @@ interface ArticleListItemProps {
   enrichedArticle?: Article;
   isLoadingDetail?: boolean;
   onRefresh: () => void;
+}
+
+/**
+ * Moves the rows below it 24pt down, closer to the action bar. Raycast fixes
+ * where the first row starts and has no spacing option, but a row without text
+ * is as tall as what it holds: 16pt for an icon, 8pt for an empty tag list.
+ * Raycast shades every other row, so the rows without any height keep these two
+ * on the unshaded ones. Measured in Raycast 2.16.2.
+ */
+function MetadataSpacer() {
+  return (
+    <>
+      <List.Item.Detail.Metadata.Label title="" />
+      <List.Item.Detail.Metadata.Label
+        title=""
+        icon={{ source: TRANSPARENT_PIXEL }}
+      />
+      <List.Item.Detail.Metadata.Label title="" />
+      <List.Item.Detail.Metadata.TagList title="">
+        {[]}
+      </List.Item.Detail.Metadata.TagList>
+    </>
+  );
 }
 
 function ArticleListItemComponent({
@@ -61,6 +85,7 @@ function ArticleListItemComponent({
           markdown={detailMarkdown}
           metadata={
             <List.Item.Detail.Metadata>
+              <MetadataSpacer />
               <List.Item.Detail.Metadata.Label
                 title="Author"
                 text={authorText}
