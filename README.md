@@ -4,11 +4,11 @@
 ![React](https://img.shields.io/badge/React-black?logo=react&style=flat)
 ![TypeScript](https://img.shields.io/badge/TypeScript-black?logo=typescript&style=flat)
 
-Read the headlines from [Público](https://www.publico.pt/), the Portuguese daily newspaper, in Raycast. Keep the latest ones in a widget at the top of the window, open any section with its own command, or search by topic.
+Read the headlines from [Público](https://www.publico.pt/), the Portuguese daily newspaper, in Raycast. Keep the latest ones in a widget at the top of the window, open any section with its own command, or search by topic. Free articles open in full without leaving Raycast.
 
 ![Browse Popular News: the article list on the left, the selected article's summary, author, date, and topics on the right](./media/publico-hero.png)
 
-Each article's photo, summary, author, date, and topics appear inside Raycast, and you can read the article in Raycast or open it on publico.pt. You don't need an account or an API key.
+You don't need an account or an API key.
 
 ## Install
 
@@ -50,9 +50,11 @@ If you'd rather go straight to publico.pt, set `Open Articles In` to `Browser` i
 
 ### Reading an article
 
-`Read Article` shows what Público shows a visitor who isn't signed in. A free article appears in full. One for subscribers stops where Público stops it, with a link to continue on publico.pt. The extension can't sign in, so a Público subscription doesn't unlock more here.
+`Read Article` shows what Público shows a visitor who isn't signed in. A free article appears in full. One for subscribers stops where Público stops it, with a link to continue on publico.pt. Press `Enter` in either one to open it in your browser.
 
-Videos and tables don't appear in Raycast. When an article has them, a line at the end says so.
+The extension can't sign in, so a Público subscription doesn't unlock more here.
+
+Videos, tables, and interactive boxes don't appear in Raycast. When an article has them, a line at the end says so. If Raycast can't load the page, you see the summary and a link instead.
 
 ### Sections
 
@@ -148,11 +150,11 @@ This command used to be called `Browse Topic`, and typing that in Raycast still 
 
 ## Privacy and limits
 
-The extension is read-only and anonymous. It reads Público's public JSON API (`https://www.publico.pt/api`) and, when you choose `Read Article`, that article's public page. It sends no credentials, has no telemetry, and contacts no host other than `publico.pt`.
+The extension is read-only and anonymous. It reads Público's public JSON API (`https://www.publico.pt/api`) and, when you choose `Read Article`, that article's public page. It sends no credentials and has no telemetry. All its requests go to `publico.pt`, and photos load from wherever Público hosts them.
 
 - A list can load at most 50 articles, the most Público's API returns for one request.
 - Each widget shows at most 12 headlines, whatever `Max Articles` is set to. Without a connection, it keeps showing the last headlines it loaded.
-- The extension doesn't save the text of articles you read. If Público's site doesn't let Raycast load a page, you see the summary and a link instead.
+- The extension doesn't save the text of articles you read.
 
 ## Development
 
