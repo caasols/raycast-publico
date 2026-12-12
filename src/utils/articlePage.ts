@@ -1,4 +1,5 @@
 import { HTMLElement, Node, NodeType, parse } from "node-html-parser";
+import { sidePhotoMarkdown } from "./sidePhoto";
 
 /**
  * Who can read the article: everyone, subscribers only, or unknown when the
@@ -15,6 +16,9 @@ export interface ArticlePage {
 }
 
 const SITE = "https://www.publico.pt";
+// Beside the first paragraphs, so the text starts right under the title.
+const MAIN_PHOTO = { width: 270, height: 180, gap: 16 };
+const PHOTO_HEIGHT = 240;
 
 // The article's text, and nothing of the page around it, is in this block.
 const BODY = "#story-body";
@@ -65,6 +69,21 @@ function webAddress(raw: string | undefined): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * A photo in the middle of the article, about half as tall as the window.
+ * `raycast-height` is Raycast's own setting; it is removed before the photo is
+ * requested.
+ */
+function photoMarkdown(raw: string | undefined): string | null {
+  const address = webAddress(raw);
+  if (!address) {
+    return null;
+  }
+  const url = new URL(address);
+  url.searchParams.set("raycast-height", String(PHOTO_HEIGHT));
+  return `![](${url.href})`;
 }
 
 /** Put marks around text, leaving outer spaces outside: "**bem** agora". */
@@ -157,10 +176,10 @@ class Converter {
       return caption ? [`*${caption}*`] : [];
     }
     if (tag === "img") {
-      const source =
-        webAddress(node.getAttribute("src")) ??
-        webAddress(node.getAttribute("data-src"));
-      return source ? [`![](${source})`] : [];
+      const photo =
+        photoMarkdown(node.getAttribute("src")) ??
+        photoMarkdown(node.getAttribute("data-src"));
+      return photo ? [photo] : [];
     }
     return this.blocks(node);
   }
@@ -267,7 +286,6 @@ interface ReaderContent {
 /** Everything the reading screen shows. */
 export function buildReaderMarkdown(content: ReaderContent): string {
   const { page, errorMessage, summary, url } = content;
-  const photo = webAddress(content.photoUrl ?? undefined);
   const link = (label: string) => `[${label}](${webAddress(url) ?? SITE})`;
   const hasText = Boolean(page?.markdown);
 
@@ -306,7 +324,7 @@ export function buildReaderMarkdown(content: ReaderContent): string {
   return [
     `# ${escapeMarkdown(content.title)}`,
     escapeMarkdown(content.byline),
-    photo ? `![](${photo})` : "",
+    sidePhotoMarkdown(webAddress(content.photoUrl ?? undefined), MAIN_PHOTO),
     hasText ? page?.markdown : escapeMarkdown(summary),
     ...(ending.length ? ["---", ...ending] : []),
   ]

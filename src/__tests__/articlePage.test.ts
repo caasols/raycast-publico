@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildReaderMarkdown, parseArticlePage } from "../utils/articlePage";
+import { TRANSPARENT_PIXEL } from "../utils/sidePhoto";
 
 // Invented text in the layout of a publico.pt article page (2026-12-12).
 // "piano" and "paywall-disclaimer" are Público's own names.
@@ -93,7 +94,15 @@ describe("parseArticlePage text", () => {
       text(
         '<figure><img src="https://imagens.publico.pt/a b.jpg" alt="x"><figcaption>Legenda</figcaption></figure>',
       ),
-    ).toBe("![](https://imagens.publico.pt/a%20b.jpg)\n\n*Legenda*");
+    ).toBe(
+      "![](https://imagens.publico.pt/a%20b.jpg?raycast-height=240)\n\n*Legenda*",
+    );
+  });
+
+  it("keeps a photo address's own settings", () => {
+    expect(
+      text('<img src="https://imagens.publico.pt/a?tp=UH&amp;w=800">'),
+    ).toBe("![](https://imagens.publico.pt/a?tp=UH&w=800&raycast-height=240)");
   });
 
   it("reads text inside wrappers it does not know", () => {
@@ -180,7 +189,7 @@ describe("buildReaderMarkdown", () => {
       [
         "# Um \\*título\\*",
         "Ana Lopes · 12/12/2026, 14:30",
-        "![](https://imagens.publico.pt/a.jpg)",
+        `<img src="https://imagens.publico.pt/a.jpg" width="270" height="180" align="right" />\n<img src="${TRANSPARENT_PIXEL}" width="16" height="180" align="right" />`,
         "Texto.",
         "---",
         "[Read on publico.pt](https://www.publico.pt/a)",
@@ -238,6 +247,12 @@ describe("buildReaderMarkdown", () => {
   it("shows the summary, and no verdict, while loading", () => {
     const md = buildReaderMarkdown(base);
     expect(md.endsWith("Resumo.")).toBe(true);
+  });
+
+  it("leaves out a photo without a usable address", () => {
+    expect(
+      buildReaderMarkdown({ ...base, photoUrl: "javascript:alert(1)" }),
+    ).not.toContain("<img");
   });
 
   it("leaves out a missing photo or byline", () => {

@@ -12,8 +12,8 @@ import {
   stripHtml,
   DEFAULT_METADATA_PLACEHOLDER,
   resolvePublishedDate,
-  TRANSPARENT_PIXEL,
 } from "../utils/article";
+import { TRANSPARENT_PIXEL } from "../utils/sidePhoto";
 import { opensArticlesInRaycast } from "../preferences";
 import { ReadArticle } from "./ReadArticle";
 import { MAX_TAGS, SUMMARY_PLACEHOLDER, UNTITLED_ARTICLE } from "../constants";

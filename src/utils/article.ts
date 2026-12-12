@@ -1,6 +1,7 @@
 import { Icon, Image } from "@raycast/api";
 import { formatDate, parseApiDate } from "./formatDate";
 import { Article, AuthorLike, TagLike } from "../api/type";
+import { sidePhotoMarkdown, spacerTag } from "./sidePhoto";
 
 const HTML_ENTITIES: Record<string, string> = {
   "&amp;": "&",
@@ -232,39 +233,18 @@ export function getArticleIcon(article: Article): Image.ImageLike {
   return source ? { source } : { source: Icon.Globe, tintColor: "#1E90FF" };
 }
 
-// With the gap, this leaves most summaries the five lines that fit above the
-// metadata. A taller photo is also wider, so more of them would be cut off.
-const DETAIL_PHOTO_HEIGHT = 80;
-// The usual 3:2 shape. Raycast centres any other shape in the same space, so the
-// summary wraps at the same width next to every photo.
-const DETAIL_PHOTO_WIDTH = 120;
-const DETAIL_PHOTO_GAP = 12;
+const DETAIL_PHOTO = {
+  // The usual 3:2 shape, so the summary wraps at the same width next to every
+  // photo.
+  width: 120,
+  // With the gap, this leaves most summaries the five lines that fit above the
+  // metadata. A taller photo is also wider, so more of them would be cut off.
+  height: 80,
+  gap: 12,
+};
 
 // Three title lines. Nearly every Público title fits, so the summary stays put.
 const DETAIL_TITLE_HEIGHT = 72;
-
-// One transparent pixel. Raycast drops `data:` images that are not PNG.
-export const TRANSPARENT_PIXEL =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOoqKhgAAAEPQFpm6oNkwAAAABJRU5ErkJggg==";
-
-/** An invisible image that keeps space free. Raycast strips styles. */
-function spacerTag(width: number, height: number): string {
-  return `<img src="${TRANSPARENT_PIXEL}" width="${width}" height="${height}" align="right" />`;
-}
-
-/** The photo and the gap to its left, or null without a usable web address. */
-function photoMarkdown(article: Article): string | null {
-  const source = getArticleImageUrl(article);
-  if (!source || !/^https?:\/\//.test(source)) {
-    return null;
-  }
-  // Any of these would end the attribute or the tag early.
-  const url = source.replace(/[\s"<>]/g, encodeURIComponent);
-  return [
-    `<img src="${url}" width="${DETAIL_PHOTO_WIDTH}" height="${DETAIL_PHOTO_HEIGHT}" align="right" />`,
-    spacerTag(DETAIL_PHOTO_GAP, DETAIL_PHOTO_HEIGHT),
-  ].join("\n");
-}
 
 /**
  * The title, in a space that is always three lines tall: the spacer holds the
@@ -276,16 +256,15 @@ function headingMarkdown(title: string): string {
 
 /**
  * The detail pane's text: the title, then the summary with the photo to its
- * right. Raycast's documentation does not mention `<img align>`, but it works
- * in 2.16.2. A markdown table also gives two columns, but always with a grey
- * header row.
+ * right. A markdown table also gives two columns, but always with a grey header
+ * row.
  */
 export function buildDetailMarkdown(
   article: Article,
   title: string,
   summary: string,
 ): string {
-  const photo = photoMarkdown(article);
+  const photo = sidePhotoMarkdown(getArticleImageUrl(article), DETAIL_PHOTO);
   return [headingMarkdown(title), photo, `${summary}\n`]
     .filter(Boolean)
     .join("\n\n");
