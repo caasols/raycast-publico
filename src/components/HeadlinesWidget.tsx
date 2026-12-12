@@ -1,7 +1,7 @@
 import { Action, ActionPanel, Icon, Widget } from "@raycast/api";
 import { useCachedPromise } from "@raycast/utils";
 import { WIDGET_ITEM_LIMIT, WidgetFeed } from "../widgetFeeds";
-import { PUBLICO_HOME, openBrowseCommand } from "../widgetActions";
+import { openBrowseCommand } from "../widgetActions";
 import {
   getArticleDate,
   getArticleIcon,
@@ -44,8 +44,8 @@ export function HeadlinesWidget({ feed }: { feed: WidgetFeed }) {
         <ActionPanel>
           <BrowseAction feed={feed} />
           <Action.OpenInBrowser
-            title="Open Público in Browser"
-            url={PUBLICO_HOME}
+            title={`Open ${feed.label} in Browser`}
+            url={feed.webUrl}
           />
         </ActionPanel>
       }

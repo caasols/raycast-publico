@@ -32,12 +32,12 @@ describe("openBrowseCommand", () => {
     expect(open).not.toHaveBeenCalled();
   });
 
-  it("opens Público in the browser when the command is disabled", async () => {
+  it("opens the feed's page on Público when the command can't launch", async () => {
     // launchCommand rejects when the command does not exist or is disabled.
     launchCommand.mockRejectedValueOnce(new Error("Command is disabled"));
     await expect(
       openBrowseCommand(resolveWidgetFeed("desporto")),
     ).resolves.toBeUndefined();
-    expect(open).toHaveBeenCalledWith("https://www.publico.pt");
+    expect(open).toHaveBeenCalledWith("https://www.publico.pt/desporto");
   });
 });

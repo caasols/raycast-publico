@@ -6,6 +6,9 @@ import { SECTIONS } from "./sections";
 export const LATEST_FEED = "latest";
 export const POPULAR_FEED = "popular";
 
+/** Público's website; each feed has a page under it. */
+export const PUBLICO_HOME = "https://www.publico.pt";
+
 /** A widget card holds at most 12 list items. */
 export const WIDGET_ITEM_LIMIT = 12;
 
@@ -16,6 +19,8 @@ export interface WidgetFeed {
   label: string;
   /** The command the card opens, e.g. `section-desporto`. */
   browseCommand: string;
+  /** The feed's page on publico.pt, e.g. `https://www.publico.pt/desporto`. */
+  webUrl: string;
   fetch: () => Promise<Article[]>;
 }
 
@@ -23,6 +28,7 @@ const LATEST: WidgetFeed = {
   feed: LATEST_FEED,
   label: "Latest",
   browseCommand: "view-latest-news",
+  webUrl: `${PUBLICO_HOME}/ultimas`,
   // `ultimas` ignores size and always returns 10.
   fetch: () => fetchLatestHeadlines(),
 };
@@ -37,6 +43,7 @@ export function resolveWidgetFeed(feed: string): WidgetFeed {
       feed: POPULAR_FEED,
       label: "Popular",
       browseCommand: "view-popular-news",
+      webUrl: `${PUBLICO_HOME}/populares`,
       fetch: () => fetchTopNews(WIDGET_ITEM_LIMIT),
     };
   }
@@ -46,6 +53,7 @@ export function resolveWidgetFeed(feed: string): WidgetFeed {
       feed: section.slug,
       label: section.title,
       browseCommand: `section-${section.slug}`,
+      webUrl: `${PUBLICO_HOME}/${section.slug}`,
       fetch: () => fetchSection(section.slug, WIDGET_ITEM_LIMIT),
     };
   }

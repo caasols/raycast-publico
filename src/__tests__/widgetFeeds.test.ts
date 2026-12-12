@@ -27,6 +27,7 @@ describe("resolveWidgetFeed", () => {
       feed: "latest",
       label: "Latest",
       browseCommand: "view-latest-news",
+      webUrl: "https://www.publico.pt/ultimas",
     });
     await feed.fetch();
     expect(fetchLatestHeadlines).toHaveBeenCalledWith();
@@ -38,6 +39,7 @@ describe("resolveWidgetFeed", () => {
       feed: "popular",
       label: "Popular",
       browseCommand: "view-popular-news",
+      webUrl: "https://www.publico.pt/populares",
     });
     await feed.fetch();
     expect(fetchTopNews).toHaveBeenCalledWith(12);
@@ -49,6 +51,7 @@ describe("resolveWidgetFeed", () => {
       feed: "desporto",
       label: "Sports",
       browseCommand: "section-desporto",
+      webUrl: "https://www.publico.pt/desporto",
     });
     await feed.fetch();
     expect(fetchSection).toHaveBeenCalledWith("desporto", 12);
@@ -62,6 +65,7 @@ describe("resolveWidgetFeed", () => {
       feed: "latest",
       label: "Latest",
       browseCommand: "view-latest-news",
+      webUrl: "https://www.publico.pt/ultimas",
     });
     await feed.fetch();
     expect(fetchLatestHeadlines).toHaveBeenCalled();
