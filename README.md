@@ -73,17 +73,19 @@ Five sections keep their Portuguese names because those are the names of Públic
 The widget shows up to 12 headlines, each with its picture and how long ago it was published (`12m`, `5h`, `3d`, then the date). It refreshes every 15 minutes and needs Raycast 2.16 or later.
 
 1. Open `Manage Widgets` in Raycast and add `Público`.
-2. The widget starts on `Latest`. To change that, open its menu, choose `Configure Widget`, and pick `Popular` or any of the 33 sections.
+2. The widget starts on `Latest`. To change that, right-click it, choose `Configure Widget`, and pick `Popular` or any of the 33 sections.
 
-Click a headline to open it in your browser, or hover over its picture to see what the story is about. The widget and each headline also have a menu:
+Click a headline to open it in your browser. Hover over its picture to see what the story is about, or over its age to see the full date and time.
 
-| Action                   | Where                | What it does                                          |
-| ------------------------ | -------------------- | ----------------------------------------------------- |
-| `Retry`                  | Widget               | Loads the headlines again, after a failed load        |
-| `Open Browse <Feed>`     | Widget and headlines | Opens the matching `Browse` command inside Raycast    |
-| `Open <Feed> in Browser` | Widget               | Opens that feed's page on publico.pt                  |
-| `Open in Browser`        | Headlines            | Opens the article on publico.pt                       |
-| `Copy URL`, `Copy Title` | Headlines            | Copies the article link or title                      |
+Right-click the widget to open its menu:
+
+| Action                   | What it does                                       |
+| ------------------------ | -------------------------------------------------- |
+| `Open Browse <Feed>`     | Opens the matching `Browse` command inside Raycast |
+| `Open <Feed> in Browser` | Opens that feed's page on publico.pt               |
+| `Retry`                  | Loads the headlines again, after a failed load     |
+
+To copy an article's link or title, use `Open Browse <Feed>` and copy it from the list.
 
 If you have turned off the matching `Browse` command in Raycast, `Open Browse <Feed>` opens the feed's page on publico.pt and tells you why.
 

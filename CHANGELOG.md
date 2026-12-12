@@ -4,7 +4,7 @@
 
 ### Added
 
-- **A Público widget for the top of Raycast.** Add it from Manage Widgets to see up to 12 headlines, each with its picture and how long ago it was published. It shows the latest news by default; choose Popular or any of the 33 sections under Configure Widget. Click a headline to open it, or use its menu to copy the link or title, or to open the matching Browse command.
+- **A Público widget for the top of Raycast.** Add it from Manage Widgets to see up to 12 headlines, each with its picture and how long ago it was published. It shows the latest news by default; choose Popular or any of the 33 sections under Configure Widget. Click a headline to open it, or right-click the widget to open the matching Browse command.
 
 ### Changed
 
