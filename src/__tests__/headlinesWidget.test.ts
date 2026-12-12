@@ -29,7 +29,11 @@ vi.mock("../api/client", () => ({}));
 
 import { HeadlinesWidget } from "../components/HeadlinesWidget";
 import { formatDate } from "../utils/formatDate";
-import { resolveWidgetFeed } from "../widgetFeeds";
+import {
+  resolveTopicFeed,
+  resolveWidgetFeed,
+  WidgetFeed,
+} from "../widgetFeeds";
 
 type RowProps = { accessories: { text: string; tooltip?: string }[] };
 
@@ -39,13 +43,13 @@ type Props = {
   actions?: ReactElement<{ children: ReactNode }>;
 };
 
-function cardActions(): Props[] {
-  const card = HeadlinesWidget({
-    feed: resolveWidgetFeed("desporto"),
-  }) as ReactElement<Props>;
+function cardActions(
+  feed: WidgetFeed = resolveWidgetFeed("desporto"),
+): Props[] {
+  const card = HeadlinesWidget({ feed }) as ReactElement<Props>;
   const children = card.props.actions?.props.children;
   return [children]
-    .flat()
+    .flat(2)
     .filter((child) => isValidElement<Props>(child))
     .map((child) => (child as ReactElement<Props>).props);
 }
@@ -109,5 +113,28 @@ describe("HeadlinesWidget rows", () => {
   it("shows no age when the article has no usable date", () => {
     const row = firstRow({ ...article, data: "0001-01-01T00:00:00" });
     expect(row.accessories).toEqual([]);
+  });
+});
+
+describe("HeadlinesWidget for a topic", () => {
+  const load = (data: unknown[], isLoading = false) =>
+    useCachedPromise.mockReturnValue({
+      data,
+      error: undefined,
+      isLoading,
+      revalidate,
+    });
+  const titles = () =>
+    cardActions(resolveTopicFeed("Cinemma")).map((action) => action.title);
+
+  it("puts the publico.pt search first when there is no such topic", () => {
+    // Clicking a card runs its first action.
+    load([]);
+    expect(titles()).toEqual(["Search on Público.pt", "Open Search News"]);
+  });
+
+  it("puts Search News first when the topic has headlines", () => {
+    load([{ id: 1, titulo: "Título", url: "/2026/12/12/a" }]);
+    expect(titles()).toEqual(["Open Search News", "Search on Público.pt"]);
   });
 });

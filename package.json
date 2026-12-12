@@ -633,6 +633,22 @@
           ]
         }
       ]
+    },
+    {
+      "name": "topic",
+      "title": "Público Topic",
+      "description": "The latest Público headlines on a topic you choose, such as a person, place, or team.",
+      "interval": "15m",
+      "preferences": [
+        {
+          "name": "topic",
+          "title": "Topic",
+          "description": "A person, place, team, or subject, such as Cinema. The keywords beside an article are topics you can use.",
+          "type": "textfield",
+          "required": true,
+          "placeholder": "Cinema"
+        }
+      ]
     }
   ],
   "preferences": [

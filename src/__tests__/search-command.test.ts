@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { publicoSearchUrl } from "../utils/searchUrl";
 
 const ROOT = process.cwd();
 const manifest = () =>
@@ -52,13 +53,18 @@ describe("the search fallback", () => {
     readFileSync(join(ROOT, "src", "search-news.tsx"), "utf8");
 
   it("offers Publico's own search when nothing matches", () => {
-    expect(source()).toContain("publico.pt/pesquisa?query=");
+    expect(source()).toContain("publicoSearchUrl(searchText)");
+    expect(publicoSearchUrl("Cinema")).toBe(
+      "https://www.publico.pt/pesquisa?query=Cinema",
+    );
   });
 
   it("percent-encodes the query", () => {
     // Real queries contain spaces and accents, such as "guerra na ucrania"
     // and "preco da habitacao". An unencoded URL would break them.
-    expect(source()).toMatch(/encodeURIComponent\(\s*searchText/);
+    expect(publicoSearchUrl("preço & casa")).toBe(
+      "https://www.publico.pt/pesquisa?query=pre%C3%A7o%20%26%20casa",
+    );
   });
 
   it("does not offer a blank search before anything is typed", () => {
@@ -68,7 +74,7 @@ describe("the search fallback", () => {
     const initial = text.indexOf('title="Search Público"');
     expect(initial).toBeGreaterThan(-1);
     const block = text.slice(initial, initial + 400);
-    expect(block).not.toContain("pesquisa?query=");
+    expect(block).not.toContain("publicoSearchUrl");
   });
 });
 

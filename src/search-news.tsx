@@ -1,4 +1,4 @@
-import { List, Icon, ActionPanel, Action } from "@raycast/api";
+import { List, Icon, ActionPanel, Action, LaunchProps } from "@raycast/api";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   searchArticlesByTag,
@@ -11,17 +11,13 @@ import { ArticleListItem } from "./components/ArticleListItem";
 import { DETAIL_LOAD_DEBOUNCE_MS } from "./constants";
 import { getMaxArticles, limitArticles } from "./preferences";
 import { getErrorMessage } from "./utils/errors";
+import { publicoSearchUrl } from "./utils/searchUrl";
 
-/**
- * The search page on publico.pt, for when no topic matches. It only ever
- * opens in the browser: robots.txt disallows it for automated reading.
- */
-function publicoSearchUrl(searchText: string): string {
-  return `https://www.publico.pt/pesquisa?query=${encodeURIComponent(searchText)}`;
-}
+/** What the topic widget passes when it opens this command. */
+type SearchLaunchProps = LaunchProps<{ launchContext?: { query?: string } }>;
 
-export default function Command() {
-  const [searchText, setSearchText] = useState("");
+export default function Command({ launchContext }: SearchLaunchProps) {
+  const [searchText, setSearchText] = useState(launchContext?.query ?? "");
   const [selectedArticleId, setSelectedArticleId] = useState<string | null>(
     null,
   );
@@ -177,7 +173,7 @@ export default function Command() {
         <List.EmptyView
           icon={Icon.MagnifyingGlass}
           title="Search Público"
-          description='Type a subject, person, place, or team. For example "Benfica" or "inteligência artificial".'
+          description='Type a subject, person, place, or team. For example "Cinema" or "inteligência artificial".'
         />
       );
     }
@@ -206,6 +202,7 @@ export default function Command() {
   return (
     <List
       isLoading={isLoading}
+      searchText={searchText}
       onSearchTextChange={setSearchText}
       searchBarPlaceholder="Search Público by topic…"
       isShowingDetail

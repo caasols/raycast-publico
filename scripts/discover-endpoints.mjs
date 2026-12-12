@@ -239,7 +239,7 @@ async function main() {
       "SEARCH: /api/search?q= filters, but fuzzily: words up to two letters apart match (vulcão brings pulmão), sorted by date. Quotes do not help. Not used.",
       "/api/list/pesquisa and /api/content/search ignore their query; /api/list/search returns nothing.",
       "TOPICS: /api/list/{slug} also accepts tag slugs, not just sections " +
-        "(donald-trump, ebola, benfica). Unknown slugs return 0 items. This " +
+        "(donald-trump, ebola, cinema). Unknown slugs return 0 items. This " +
         "is how Search News works.",
       "Section label comes from each article's `rubrica` field; `secao` is null.",
     ],

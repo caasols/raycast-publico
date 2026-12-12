@@ -17,6 +17,7 @@ Get it from the [Raycast Store](https://www.raycast.com/caasols/publico). To run
 ## Features
 
 - A widget with up to 12 headlines from the latest news, the popular articles, or any section
+- A second widget that follows one topic, such as `Cinema`
 - Lists of the latest articles and the ones Público is currently featuring
 - A separate command for each of 33 Público sections
 - Search by topic, person, place, or team
@@ -66,16 +67,20 @@ Five sections keep their Portuguese names because those are the names of Públic
 | `Azul`    | Oceans    | `oceans`             |
 | `Ímpar`   | Lifestyle | `lifestyle`          |
 
-## Widget
+## Widgets
+
+Both widgets need Raycast 2.16 or later. They show up to 12 headlines, each with its picture and how long ago it was published (`12m`, `5h`, `3d`, then the date), and refresh every 15 minutes.
+
+Click a headline to open it in your browser. Hover over its picture to see what the story is about, or over its age to see the full date and time.
+
+### Público
 
 ![The Público widget at the top of Raycast: nine headlines in three columns, each with its picture and how long ago it was published](./media/publico-widget.png)
 
-The widget shows up to 12 headlines, each with its picture and how long ago it was published (`12m`, `5h`, `3d`, then the date). It refreshes every 15 minutes and needs Raycast 2.16 or later.
+Shows the latest news, the popular articles, or one section.
 
 1. Open `Manage Widgets` in Raycast and add `Público`.
 2. The widget starts on `Latest`. To change that, right-click it, choose `Configure Widget`, and pick `Popular` or any of the 33 sections.
-
-Click a headline to open it in your browser. Hover over its picture to see what the story is about, or over its age to see the full date and time.
 
 Right-click the widget to open its menu:
 
@@ -89,18 +94,38 @@ To copy an article's link or title, use `Open Browse <Feed>` and copy it from th
 
 If you have turned off the matching `Browse` command in Raycast, `Open Browse <Feed>` opens the feed's page on publico.pt and tells you why.
 
+### Público Topic
+
+Shows the latest headlines on one person, place, team, or subject.
+
+1. Open `Manage Widgets` in Raycast and add `Público Topic`.
+2. Right-click it, choose `Configure Widget`, and type a topic, such as `Cinema`.
+
+It finds topics the same way [`Search News`](#how-search-works) does, so a topic that works there works here. If Público has no topic by that name, click the widget to search for it on publico.pt. Raycast always shows `Público Topic` as the widget's name, whatever topic you choose.
+
+Right-click the widget to open its menu:
+
+| Action                 | What it does                                       |
+| ---------------------- | -------------------------------------------------- |
+| `Open Search News`     | Opens `Search News` with your topic filled in      |
+| `Search on Público.pt` | Searches for your topic on publico.pt              |
+| `Retry`                | Loads the headlines again, after a failed load     |
+
 ## Preferences
 
-Both preferences are optional.
+Only `Topic` is required, and only if you add the `Público Topic` widget.
 
 | Preference     | Value                                                                  |
 | -------------- | ---------------------------------------------------------------------- |
 | `Max Articles` | How many articles a list requests: `10` (default), `25`, or `50`. |
-| `Feed`         | What the widget shows: `Latest` (default), `Popular`, or a section. Set it under `Configure Widget`. |
+| `Feed`         | What the `Público` widget shows: `Latest` (default), `Popular`, or a section. Set it under `Configure Widget`. |
+| `Topic`        | The topic the `Público Topic` widget follows. Set it under `Configure Widget`. |
 
 ## How search works
 
-`Search News` shows the articles Público has filed under a topic. Type a person, place, team, or subject, such as `Benfica`, `Trump`, or `inteligência artificial`. It doesn't look inside the text of articles, so a phrase such as `preço da habitação` finds nothing.
+`Search News` shows the articles Público has filed under a topic. Type a person, place, team, or subject, such as `Cinema`, `Donald Trump`, or `inteligência artificial`. It doesn't look inside the text of articles, so a phrase such as `preço da habitação` finds nothing.
+
+Use the name Público uses, because a similar one can be a different topic. The `Keywords` beside each article are topic names, and most of them work here.
 
 If Público has no topic for what you typed, press `Enter` to run the same search on publico.pt in your browser.
 
@@ -115,7 +140,7 @@ This command used to be called `Browse Topic`, and typing that in Raycast still 
 The extension is read-only and anonymous. It reads Público's public JSON API (`https://www.publico.pt/api`), sends no credentials, has no telemetry, and contacts no host other than `publico.pt`.
 
 - A list can load at most 50 articles, the most Público's API returns for one request.
-- The widget shows at most 12 headlines, whatever `Max Articles` is set to. Without a connection, it keeps showing the last headlines it loaded.
+- Each widget shows at most 12 headlines, whatever `Max Articles` is set to. Without a connection, it keeps showing the last headlines it loaded.
 - The full text of an article is only on publico.pt. The API returns only a summary of about 150 characters.
 
 ## Development
@@ -143,7 +168,7 @@ To add or remove a section:
 
 1. Run `npm run discover` to see which section addresses work and how many articles each returns. Check the article dates too, because Público can stop updating a feed that still responds.
 2. Edit `src/sections.json`.
-3. Run `npm run generate:sections`. It rewrites the section commands, the `commands` block in `package.json`, and the widget's feed list.
+3. Run `npm run generate:sections`. It rewrites the section commands, the `commands` block in `package.json`, and the `Público` widget's feed list.
 
 ## Contributing
 
