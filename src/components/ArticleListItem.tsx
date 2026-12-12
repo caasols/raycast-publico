@@ -24,21 +24,28 @@ interface ArticleListItemProps {
 }
 
 /**
+ * A row without text has no height. Raycast shades every other row, so one of
+ * these before each visible row takes the shade and leaves them all plain.
+ */
+function HiddenRow() {
+  return <List.Item.Detail.Metadata.Label title="" />;
+}
+
+/**
  * Moves the rows below it 24pt down, closer to the action bar. Raycast fixes
  * where the first row starts and has no spacing option, but a row without text
  * is as tall as what it holds: 16pt for an icon, 8pt for an empty tag list.
- * Raycast shades every other row, so the rows without any height keep these two
- * on the unshaded ones. Measured in Raycast 2.16.2.
+ * Measured in Raycast 2.16.2.
  */
 function MetadataSpacer() {
   return (
     <>
-      <List.Item.Detail.Metadata.Label title="" />
+      <HiddenRow />
       <List.Item.Detail.Metadata.Label
         title=""
         icon={{ source: TRANSPARENT_PIXEL }}
       />
-      <List.Item.Detail.Metadata.Label title="" />
+      <HiddenRow />
       <List.Item.Detail.Metadata.TagList title="">
         {[]}
       </List.Item.Detail.Metadata.TagList>
@@ -86,14 +93,17 @@ function ArticleListItemComponent({
           metadata={
             <List.Item.Detail.Metadata>
               <MetadataSpacer />
+              <HiddenRow />
               <List.Item.Detail.Metadata.Label
                 title="Author"
                 text={authorText}
               />
+              <HiddenRow />
               <List.Item.Detail.Metadata.Label
                 title="Published"
                 text={publishedDate}
               />
+              <HiddenRow />
               {extractedTags.length > 0 ? (
                 <List.Item.Detail.Metadata.TagList title="Keywords">
                   {extractedTags.map((tag, tagIndex) => (
