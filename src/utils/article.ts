@@ -1,4 +1,4 @@
-import { Color, Icon, Image } from "@raycast/api";
+import { Icon, Image } from "@raycast/api";
 import { formatDate, parseApiDate } from "./formatDate";
 import { Article, AuthorLike, TagLike } from "../api/type";
 
@@ -42,15 +42,6 @@ export const FALLBACK_URL = "https://www.publico.pt";
 export const DEFAULT_METADATA_PLACEHOLDER = "Not available";
 export const UNKNOWN_DATE_PLACEHOLDER = DEFAULT_METADATA_PLACEHOLDER;
 export const INVALID_DATE_PREFIX = "0001-01-01";
-const TAG_COLORS: Color.ColorLike[] = [
-  Color.Red,
-  Color.Purple,
-  Color.Green,
-  Color.Orange,
-  Color.Blue,
-  Color.Magenta,
-  Color.Yellow,
-];
 
 export function getArticleUrl(article: Article): string {
   if (article.fullUrl) {
@@ -214,10 +205,6 @@ export function extractTags(tags: Article["tags"]): string[] {
 
   const normalized = normalizeTag(tags);
   return normalized ? [normalized] : [];
-}
-
-export function getTagColor(index: number): Color.ColorLike {
-  return TAG_COLORS[index % TAG_COLORS.length];
 }
 
 /** The article's main photo, or null when Público sent none. */

@@ -1,19 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 
-// Mock @raycast/api before importing article utilities. Color needs real,
-// distinct values: with an empty mock every palette entry is undefined, so
-// the getTagColor assertions compare undefined === undefined and can never
-// fail (mutation testing caught the palette being replaceable with []).
+// Mock @raycast/api before importing article utilities.
 vi.mock("@raycast/api", () => ({
-  Color: {
-    Red: "red",
-    Purple: "purple",
-    Green: "green",
-    Orange: "orange",
-    Blue: "blue",
-    Magenta: "magenta",
-    Yellow: "yellow",
-  },
   Icon: { Globe: "globe-icon" },
   Image: {},
 }));
@@ -25,7 +13,6 @@ import {
   cleanDescription,
   formatAuthors,
   extractTags,
-  getTagColor,
   getArticleIcon,
   buildDetailMarkdown,
   getArticleDate,
@@ -419,34 +406,6 @@ describe("extractTags", () => {
       extractTags([{ toString: () => "Custom" }] as unknown as Article["tags"]),
     ).toEqual(["Custom"]);
     expect(extractTags([{}] as unknown as Article["tags"])).toEqual([]);
-  });
-});
-
-// --- getTagColor ---
-
-describe("getTagColor", () => {
-  it("cycles through the palette rather than running off the end", () => {
-    // The palette is Raycast's semantic Color tokens, which adapt to the
-    // user's theme. Do not assert specific values: a Raycast reviewer already
-    // replaced hardcoded hex with these once, and the count changed with it.
-    // Assert the periodic behaviour instead, which survives palette edits.
-    const first = getTagColor(0);
-    let period = 0;
-    for (let i = 1; i <= 64; i += 1) {
-      if (getTagColor(i) === first) {
-        period = i;
-        break;
-      }
-    }
-    expect(period).toBeGreaterThan(0);
-    expect(getTagColor(period)).toBe(first);
-    expect(getTagColor(period * 3)).toBe(first);
-  });
-
-  it("never returns undefined, even far out of range", () => {
-    for (const index of [0, 1, 6, 7, 13, 9999]) {
-      expect(getTagColor(index)).toBeDefined();
-    }
   });
 });
 

@@ -9,7 +9,6 @@ import {
   formatAuthors,
   getArticleIcon,
   getArticleUrl,
-  getTagColor,
   stripHtml,
   DEFAULT_METADATA_PLACEHOLDER,
   resolvePublishedDate,
@@ -76,7 +75,6 @@ function ArticleListItemComponent({
                     <List.Item.Detail.Metadata.TagList.Item
                       key={`${articleId ?? itemId}-tag-${tagIndex}`}
                       text={tag}
-                      color={getTagColor(tagIndex)}
                     />
                   ))}
                 </List.Item.Detail.Metadata.TagList>
