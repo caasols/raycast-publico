@@ -234,6 +234,9 @@ export function getArticleIcon(article: Article): Image.ImageLike {
 // With the gap, this leaves most summaries the five lines that fit above the
 // metadata. A taller photo is also wider, so more of them would be cut off.
 const DETAIL_PHOTO_HEIGHT = 80;
+// The usual 3:2 shape. Raycast centres any other shape in the same space, so the
+// summary wraps at the same width next to every photo.
+const DETAIL_PHOTO_WIDTH = 120;
 const DETAIL_PHOTO_GAP = 12;
 
 // Three title lines. Nearly every Público title fits, so the summary stays put.
@@ -257,7 +260,7 @@ function photoMarkdown(article: Article): string | null {
   // Any of these would end the attribute or the tag early.
   const url = source.replace(/[\s"<>]/g, encodeURIComponent);
   return [
-    `<img src="${url}" height="${DETAIL_PHOTO_HEIGHT}" align="right" />`,
+    `<img src="${url}" width="${DETAIL_PHOTO_WIDTH}" height="${DETAIL_PHOTO_HEIGHT}" align="right" />`,
     spacerTag(DETAIL_PHOTO_GAP, DETAIL_PHOTO_HEIGHT),
   ].join("\n");
 }

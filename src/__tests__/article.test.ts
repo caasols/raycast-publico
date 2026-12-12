@@ -535,7 +535,9 @@ describe("buildDetailMarkdown", () => {
     const [image, gap] = photo.split("\n");
 
     expect(title).toEqual(heading("Title"));
-    expect(image).toBe(`<img src="${PHOTO}" height="80" align="right" />`);
+    expect(image).toBe(
+      `<img src="${PHOTO}" width="120" height="80" align="right" />`,
+    );
     expect(gap).toMatch(new RegExp(`^${spacer(12, 80)}$`));
     expect(summary).toBe("Summary\n");
     expect(rest).toEqual([]);
