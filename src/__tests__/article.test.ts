@@ -557,11 +557,23 @@ describe("getArticleDate", () => {
 describe("buildDetailMarkdown", () => {
   const PHOTO = "https://imagens.publico.pt/imagens.aspx/1?tp=UH&db=&type=";
 
+  // The title line, with the invisible image that keeps its height fixed.
+  const heading = (title: string) =>
+    expect.stringMatching(
+      new RegExp(
+        `^## <img src="data:image/png;base64,[\\w+/=]+" width="1" height="72" align="left" />${title}<br clear="all" />$`,
+      ),
+    );
+
   it("puts the title on top and the photo right of the summary", () => {
     const article = makeArticle({ multimediaPrincipal: PHOTO });
-    expect(buildDetailMarkdown(article, "Title", "Summary")).toBe(
-      `## Title\n\n<img src="${PHOTO}" height="90" align="right" />\n\nSummary\n`,
-    );
+    expect(
+      buildDetailMarkdown(article, "Title", "Summary").split("\n\n"),
+    ).toEqual([
+      heading("Title"),
+      `<img src="${PHOTO}" height="90" align="right" />`,
+      "Summary\n",
+    ]);
   });
 
   it("escapes characters that would end the image tag early", () => {
@@ -578,8 +590,8 @@ describe("buildDetailMarkdown", () => {
     ["the address is empty", { multimediaPrincipal: "" }],
     ["the address is not a web link", { multimediaPrincipal: "photo.jpg" }],
   ])("shows only the title and summary when %s", (_case, over) => {
-    expect(buildDetailMarkdown(makeArticle(over), "Title", "Summary")).toBe(
-      "## Title\n\nSummary\n",
-    );
+    expect(
+      buildDetailMarkdown(makeArticle(over), "Title", "Summary").split("\n\n"),
+    ).toEqual([heading("Title"), "Summary\n"]);
   });
 });

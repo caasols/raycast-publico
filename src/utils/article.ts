@@ -257,6 +257,23 @@ function photoTag(article: Article): string | null {
   return `<img src="${url}" height="${DETAIL_PHOTO_HEIGHT}" align="right" />`;
 }
 
+// Three title lines. Nearly every Público title fits, so the summary stays put.
+const DETAIL_TITLE_HEIGHT = 72;
+
+// One transparent pixel. Raycast drops `data:` images that are not PNG.
+const TRANSPARENT_PIXEL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOoqKhgAAAEPQFpm6oNkwAAAABJRU5ErkJggg==";
+
+/**
+ * The title, in a space that is always three lines tall. Raycast strips styles,
+ * so an invisible image beside the title holds the height, and the line break
+ * makes what follows start below that image.
+ */
+function headingMarkdown(title: string): string {
+  const spacer = `<img src="${TRANSPARENT_PIXEL}" width="1" height="${DETAIL_TITLE_HEIGHT}" align="left" />`;
+  return `## ${spacer}${title}<br clear="all" />`;
+}
+
 /**
  * The detail pane's text: the title, then the summary with the photo to its
  * right. Raycast's documentation does not mention `<img align>`, but it works
@@ -269,5 +286,7 @@ export function buildDetailMarkdown(
   summary: string,
 ): string {
   const photo = photoTag(article);
-  return [`## ${title}`, photo, `${summary}\n`].filter(Boolean).join("\n\n");
+  return [headingMarkdown(title), photo, `${summary}\n`]
+    .filter(Boolean)
+    .join("\n\n");
 }
