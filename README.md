@@ -4,7 +4,7 @@
 ![React](https://img.shields.io/badge/React-black?logo=react&style=flat)
 ![TypeScript](https://img.shields.io/badge/TypeScript-black?logo=typescript&style=flat)
 
-Read the headlines from [Público](https://www.publico.pt/), the Portuguese daily newspaper, in Raycast. Keep the latest ones in a widget at the top of the window, open any section with its own command, or browse by topic.
+Read the headlines from [Público](https://www.publico.pt/), the Portuguese daily newspaper, in Raycast. Keep the latest ones in a widget at the top of the window, open any section with its own command, or search by topic.
 
 ![Browse Popular News: the article list on the left, the selected article's summary, author, date, and topics on the right](./media/publico-hero.png)
 
@@ -19,7 +19,7 @@ Get it from the [Raycast Store](https://www.raycast.com/caasols/publico). To run
 - A widget with up to 12 headlines from the latest news, the popular articles, or any section
 - Lists of the latest articles and the ones Público is currently featuring
 - A separate command for each of 33 Público sections
-- Browsing by topic, person, place, or team
+- Search by topic, person, place, or team
 - Each article's summary, author, publication date, and topic tags beside the list
 - Actions to open an article in your browser or copy its URL or title
 - A setting for how many articles lists load: 10, 25, or 50
@@ -31,7 +31,7 @@ Get it from the [Raycast Store](https://www.raycast.com/caasols/publico). To run
 | --------------------- | -------------------------------------------------------------------------------------------------- |
 | `Browse Latest News`  | The latest articles from Público, newest first                                                     |
 | `Browse Popular News` | The articles Público is currently featuring                                                        |
-| `Browse Topic`        | Browse by topic, person, place, or team, for example `Benfica`, `Trump`, `inteligência artificial`  |
+| `Search News`         | Articles on a topic, person, place, or team. See [How search works](#how-search-works)             |
 | `Browse <Section>`    | 33 commands, one for each Público section, listed below                                            |
 
 Select an article in any list to see its details, then use one of these actions:
@@ -93,26 +93,28 @@ Both preferences are optional.
 
 | Preference     | Value                                                                  |
 | -------------- | ---------------------------------------------------------------------- |
-| `Max Articles` | How many articles a list requests: `10` (default), `25`, or `50`. Browse Latest News always shows 10. |
+| `Max Articles` | How many articles a list requests: `10` (default), `25`, or `50`. |
 | `Feed`         | What the widget shows: `Latest` (default), `Popular`, or a section. Set it under `Configure Widget`. |
 
 ## How search works
 
-`Browse Topic` looks for a Público topic that matches what you type. It does not search the text of articles.
+`Search News` shows the articles Público has filed under a topic. Type a person, place, team, or subject, such as `Benfica`, `Trump`, or `inteligência artificial`. It doesn't look inside the text of articles, so a phrase such as `preço da habitação` finds nothing.
 
-Your query becomes a topic address: lowercase, without accents, and with hyphens for spaces, so `Donald Trump` becomes `donald-trump`. If no topic matches, the extension tries again without common Portuguese words, so `guerra na Ucrânia` also tries `guerra-ucrania`.
+If Público has no topic for what you typed, press `Enter` to run the same search on publico.pt in your browser.
 
-In a sample of 12 queries, 9 returned results. Names of people, places, and teams work well. Descriptive phrases such as `preço da habitação` have no matching topic. When nothing matches, the command offers to run the same query in Público's own full-text search in your browser.
+Capitals and accents don't matter. If a whole phrase has no topic, the extension tries again without small words such as `na` and `de`, so `guerra na Ucrânia` also tries `guerra Ucrânia`.
 
-The extension cannot run that full-text search itself. Público protects its search pages with an AWS WAF challenge that only a browser can solve, and its open JSON endpoints ignore search terms.
+Público's API has a text search too, but the extension doesn't use it because it also matches words that only look similar: `ramalho` returned articles about `trabalho`.
+
+This command used to be called `Browse Topic`, and typing that in Raycast still finds it.
 
 ## Privacy and limits
 
 The extension is read-only and anonymous. It reads Público's public JSON API (`https://www.publico.pt/api`), sends no credentials, has no telemetry, and contacts no host other than `publico.pt`.
 
-- A list can load at most 50 articles, because Público's API returns no more and has no working paging. `Browse Latest News` always returns 10.
+- A list can load at most 50 articles, the most Público's API returns for one request.
 - The widget shows at most 12 headlines, whatever `Max Articles` is set to. Without a connection, it keeps showing the last headlines it loaded.
-- The full text of an article is only on publico.pt. The API returns a summary of about 150 characters, and Público blocks article pages for anything but a browser.
+- The full text of an article is only on publico.pt. The API returns only a summary of about 150 characters.
 
 ## Development
 

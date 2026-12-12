@@ -50,11 +50,12 @@
     },
     {
       "name": "search-news",
-      "title": "Browse Topic",
+      "title": "Search News",
       "subtitle": "Público",
-      "description": "Browse Público articles by topic, person, place, or team",
+      "description": "Search Público articles by subject, person, place, or team",
       "mode": "view",
       "keywords": [
+        "browse topic",
         "search news",
         "search",
         "news",
@@ -638,7 +639,7 @@
     {
       "name": "maxArticles",
       "title": "Max Articles",
-      "description": "Maximum articles to display. Browse Latest News always shows 10, which is all the API returns for that feed.",
+      "description": "Maximum articles to show in each list.",
       "type": "dropdown",
       "required": false,
       "default": "10",

@@ -15,23 +15,35 @@ const manifest = () =>
 const searchCommand = () =>
   manifest().commands.find((c) => c.name === "search-news");
 
-describe("the topic command", () => {
+describe("the search command", () => {
   it("keeps the id, so existing hotkeys and aliases survive", () => {
     expect(searchCommand()).toBeDefined();
   });
 
-  it("is titled for what it does, not for full-text search", () => {
-    expect(searchCommand()?.title).toBe("Browse Topic");
+  it("is titled for what it does, which is search", () => {
+    expect(searchCommand()?.title).toBe("Search News");
   });
 
   it("stays findable by the words people actually type", () => {
     // Raycast matches a multi-word query as a phrase, not as separate
     // keyword hits, so the old title has to be present verbatim or anyone
-    // typing "search news" finds nothing.
+    // typing "browse topic" finds nothing.
     const keywords = searchCommand()?.keywords ?? [];
-    for (const expected of ["search news", "search", "news", "pesquisa"]) {
+    for (const expected of ["browse topic", "topic", "pesquisa", "procurar"]) {
       expect(keywords).toContain(expected);
     }
+  });
+});
+
+describe("the search source", () => {
+  it("shows topic matches only, never Publico's fuzzy API search", () => {
+    // /api/search matches words two letters apart, so "ramalho" returned
+    // articles about "trabalho". Wrong results that look right are worse than
+    // an honest "no topic", which hands over to publico.pt.
+    const read = (...path: string[]) =>
+      readFileSync(join(ROOT, "src", ...path), "utf8");
+    expect(read("search-news.tsx")).toContain("searchArticlesByTag(");
+    expect(read("api", "client.ts")).not.toContain("BASE_URL}/search");
   });
 });
 
@@ -39,7 +51,7 @@ describe("the search fallback", () => {
   const source = () =>
     readFileSync(join(ROOT, "src", "search-news.tsx"), "utf8");
 
-  it("offers Publico's own search when no topic matches", () => {
+  it("offers Publico's own search when nothing matches", () => {
     expect(source()).toContain("publico.pt/pesquisa?query=");
   });
 
@@ -53,7 +65,7 @@ describe("the search fallback", () => {
     // The initial prompt has no query yet, so a fallback there would open an
     // empty search page.
     const text = source();
-    const initial = text.indexOf('title="Browse Público topics"');
+    const initial = text.indexOf('title="Search Público"');
     expect(initial).toBeGreaterThan(-1);
     const block = text.slice(initial, initial + 400);
     expect(block).not.toContain("pesquisa?query=");

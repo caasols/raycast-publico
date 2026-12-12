@@ -13,9 +13,8 @@ import { getMaxArticles, limitArticles } from "./preferences";
 import { getErrorMessage } from "./utils/errors";
 
 /**
- * Público's own full-text search. The extension cannot query it directly:
- * the route sits behind an AWS WAF JavaScript challenge that needs a browser
- * engine. Handing the query to the browser is the closest we can get.
+ * The search page on publico.pt, for when no topic matches. It only ever
+ * opens in the browser: robots.txt disallows it for automated reading.
  */
 function publicoSearchUrl(searchText: string): string {
   return `https://www.publico.pt/pesquisa?query=${encodeURIComponent(searchText)}`;
@@ -177,8 +176,8 @@ export default function Command() {
       return (
         <List.EmptyView
           icon={Icon.MagnifyingGlass}
-          title="Browse Público topics"
-          description='Type a subject, person, place, or team. For example "Benfica", "Trump", "inteligência artificial".'
+          title="Search Público"
+          description='Type a subject, person, place, or team. For example "Benfica" or "inteligência artificial".'
         />
       );
     }
@@ -188,7 +187,7 @@ export default function Command() {
         <List.EmptyView
           icon={Icon.XmarkCircle}
           title="No topic matches that"
-          description={`Público has no topic for "${searchText}". This command matches topics, so single subjects, names, places, and teams work best. Press Enter to search publico.pt for the full text instead.`}
+          description={`Público has no topic for "${searchText}". Press Enter to search for it on publico.pt.`}
           actions={
             <ActionPanel>
               <Action.OpenInBrowser
@@ -208,7 +207,7 @@ export default function Command() {
     <List
       isLoading={isLoading}
       onSearchTextChange={setSearchText}
-      searchBarPlaceholder="Search Público topics…"
+      searchBarPlaceholder="Search Público by topic…"
       isShowingDetail
       throttle
       onSelectionChange={(id) => {
