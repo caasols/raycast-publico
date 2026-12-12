@@ -29,8 +29,7 @@ const LATEST: WidgetFeed = {
   label: "Latest",
   browseCommand: "view-latest-news",
   webUrl: `${PUBLICO_HOME}/ultimas`,
-  // `ultimas` ignores size and always returns 10.
-  fetch: () => fetchLatestHeadlines(),
+  fetch: () => fetchLatestHeadlines(WIDGET_ITEM_LIMIT),
 };
 
 /**

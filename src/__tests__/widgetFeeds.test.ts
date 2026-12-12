@@ -21,7 +21,7 @@ beforeEach(() => {
 });
 
 describe("resolveWidgetFeed", () => {
-  it("maps latest to the latest feed and command", async () => {
+  it("maps latest to the latest feed at the widget's 12 items", async () => {
     const feed = resolveWidgetFeed("latest");
     expect(feed).toMatchObject({
       feed: "latest",
@@ -30,7 +30,7 @@ describe("resolveWidgetFeed", () => {
       webUrl: "https://www.publico.pt/ultimas",
     });
     await feed.fetch();
-    expect(fetchLatestHeadlines).toHaveBeenCalledWith();
+    expect(fetchLatestHeadlines).toHaveBeenCalledWith(12);
   });
 
   it("maps popular to the top news feed at the widget's 12 items", async () => {
