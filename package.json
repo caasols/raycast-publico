@@ -278,7 +278,9 @@
       "keywords": [
         "ambiente",
         "clima",
-        "climate"
+        "climate",
+        "sustentabilidade",
+        "ecosfera"
       ]
     },
     {
@@ -295,19 +297,6 @@
       ]
     },
     {
-      "name": "section-ecosfera",
-      "title": "Browse Ecosfera",
-      "subtitle": "Público",
-      "description": "Browse the latest Ecosfera articles from Público",
-      "mode": "view",
-      "keywords": [
-        "ecosfera",
-        "climate",
-        "clima",
-        "sustentabilidade"
-      ]
-    },
-    {
       "name": "section-parlamento",
       "title": "Browse Parliament",
       "subtitle": "Público",
@@ -319,12 +308,13 @@
       ]
     },
     {
-      "name": "section-gente",
+      "name": "section-pessoas",
       "title": "Browse People",
       "subtitle": "Público",
       "description": "Browse the latest People articles from Público",
       "mode": "view",
       "keywords": [
+        "pessoas",
         "gente",
         "celebridades"
       ]
@@ -584,16 +574,12 @@
               "value": "azul"
             },
             {
-              "title": "Ecosfera",
-              "value": "ecosfera"
-            },
-            {
               "title": "Parliament",
               "value": "parlamento"
             },
             {
               "title": "People",
-              "value": "gente"
+              "value": "pessoas"
             },
             {
               "title": "Ímpar",
