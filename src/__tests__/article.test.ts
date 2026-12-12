@@ -27,6 +27,7 @@ import {
   extractTags,
   getTagColor,
   getArticleIcon,
+  buildDetailMarkdown,
   getArticleDate,
   FALLBACK_URL,
   DEFAULT_METADATA_PLACEHOLDER,
@@ -548,5 +549,37 @@ describe("getArticleDate", () => {
 
   it("returns null for an unparseable timestamp", () => {
     expect(getArticleDate(makeArticle({ data: "not-a-date" }))).toBeNull();
+  });
+});
+
+// --- buildDetailMarkdown ---
+
+describe("buildDetailMarkdown", () => {
+  const PHOTO = "https://imagens.publico.pt/imagens.aspx/1?tp=UH&db=&type=";
+
+  it("puts the title on top and the photo right of the summary", () => {
+    const article = makeArticle({ multimediaPrincipal: PHOTO });
+    expect(buildDetailMarkdown(article, "Title", "Summary")).toBe(
+      `## Title\n\n<img src="${PHOTO}" height="90" align="right" />\n\nSummary\n`,
+    );
+  });
+
+  it("escapes characters that would end the image tag early", () => {
+    const article = makeArticle({
+      imagem: { src: 'https://img.com/a "b" <c>.jpg' },
+    });
+    expect(buildDetailMarkdown(article, "T", "S")).toContain(
+      'src="https://img.com/a%20%22b%22%20%3Cc%3E.jpg"',
+    );
+  });
+
+  it.each([
+    ["there is no photo", {}],
+    ["the address is empty", { multimediaPrincipal: "" }],
+    ["the address is not a web link", { multimediaPrincipal: "photo.jpg" }],
+  ])("shows only the title and summary when %s", (_case, over) => {
+    expect(buildDetailMarkdown(makeArticle(over), "Title", "Summary")).toBe(
+      "## Title\n\nSummary\n",
+    );
   });
 });

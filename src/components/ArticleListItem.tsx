@@ -3,6 +3,7 @@ import { memo } from "react";
 import { Article } from "../api/type";
 import { getArticleId } from "../api/client";
 import {
+  buildDetailMarkdown,
   cleanDescription,
   extractTags,
   formatAuthors,
@@ -44,7 +45,11 @@ function ArticleListItemComponent({
   const publishedDate = resolvePublishedDate(enrichedArticle ?? article);
 
   const icon = getArticleIcon(article);
-  const detailMarkdown = `# ${cleanTitle}\n\n---\n\n${summary || SUMMARY_PLACEHOLDER}\n`;
+  const detailMarkdown = buildDetailMarkdown(
+    article,
+    cleanTitle,
+    summary || SUMMARY_PLACEHOLDER,
+  );
 
   return (
     <List.Item

@@ -8,7 +8,7 @@ Read the headlines from [Público](https://www.publico.pt/), the Portuguese dail
 
 ![Browse Popular News: the article list on the left, the selected article's summary, author, date, and topics on the right](./media/publico-hero.png)
 
-Each article's summary, author, date, and topics appear inside Raycast, and `Enter` opens the full article on publico.pt. You don't need an account or an API key.
+Each article's photo, summary, author, date, and topics appear inside Raycast, and `Enter` opens the full article on publico.pt. You don't need an account or an API key.
 
 ## Install
 
@@ -20,7 +20,7 @@ Get it from the [Raycast Store](https://www.raycast.com/caasols/publico). To run
 - Lists of the latest articles and the ones Público is currently featuring
 - A separate command for each of 33 Público sections
 - Search by topic, person, place, or team
-- Each article's summary, author, publication date, and topic tags beside the list
+- Each article's photo, summary, author, publication date, and topic tags beside the list
 - Actions to open an article in your browser or copy its URL or title
 - A setting for how many articles lists load: 10, 25, or 50
 - Commands you can find in English or Portuguese: `desporto` finds Sports and `saúde` finds Health

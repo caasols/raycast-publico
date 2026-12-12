@@ -220,30 +220,54 @@ export function getTagColor(index: number): Color.ColorLike {
   return TAG_COLORS[index % TAG_COLORS.length];
 }
 
-export function getArticleIcon(article: Article): Image.ImageLike {
-  if (
-    article.multimediaPrincipal &&
-    typeof article.multimediaPrincipal === "string"
-  ) {
-    return { source: article.multimediaPrincipal };
+/** The article's main photo, or null when Público sent none. */
+function getArticleImageUrl(article: Article): string | null {
+  const main = article.multimediaPrincipal;
+  if (main && typeof main === "string") {
+    return main;
   }
-
-  if (
-    article.multimediaPrincipal &&
-    typeof article.multimediaPrincipal === "object" &&
-    "src" in article.multimediaPrincipal &&
-    article.multimediaPrincipal.src
-  ) {
-    return { source: article.multimediaPrincipal.src as string };
+  if (main && typeof main === "object" && main.src) {
+    return main.src;
   }
-
   if (
     article.imagem &&
     typeof article.imagem === "object" &&
     article.imagem.src
   ) {
-    return { source: article.imagem.src };
+    return article.imagem.src;
   }
+  return null;
+}
 
-  return { source: Icon.Globe, tintColor: "#1E90FF" };
+export function getArticleIcon(article: Article): Image.ImageLike {
+  const source = getArticleImageUrl(article);
+  return source ? { source } : { source: Icon.Globe, tintColor: "#1E90FF" };
+}
+
+const DETAIL_PHOTO_HEIGHT = 90;
+
+/** The photo as an image tag, or null without a usable web address. */
+function photoTag(article: Article): string | null {
+  const source = getArticleImageUrl(article);
+  if (!source || !/^https?:\/\//.test(source)) {
+    return null;
+  }
+  // Any of these would end the attribute or the tag early.
+  const url = source.replace(/[\s"<>]/g, encodeURIComponent);
+  return `<img src="${url}" height="${DETAIL_PHOTO_HEIGHT}" align="right" />`;
+}
+
+/**
+ * The detail pane's text: the title, then the summary with the photo to its
+ * right. Raycast's documentation does not mention `<img align>`, but it works
+ * in 2.16.2. A markdown table also gives two columns, but always with a grey
+ * header row.
+ */
+export function buildDetailMarkdown(
+  article: Article,
+  title: string,
+  summary: string,
+): string {
+  const photo = photoTag(article);
+  return [`## ${title}`, photo, `${summary}\n`].filter(Boolean).join("\n\n");
 }
