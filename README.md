@@ -8,12 +8,12 @@ Browse the latest articles, jump straight into a section, search by topic, and r
 
 ![Browse Economy: the article list on the left, the selected article's summary, author, date, and topics on the right](./media/publico-hero.png)
 
-Público is a Portuguese daily newspaper. This extension talks to Público's public JSON API (`https://www.publico.pt/api`) and needs no account, key, or binary installed: the two feed commands, the 34 section commands, and search all read the same set of open list endpoints. Each article's summary, author, date, and topics are shown inside Raycast, and Enter opens the full article on publico.pt.
+Público is a Portuguese daily newspaper. This extension talks to Público's public JSON API (`https://www.publico.pt/api`) and needs no account, key, or binary installed: the two feed commands, the 33 section commands, and search all read the same set of open list endpoints. Each article's summary, author, date, and topics are shown inside Raycast, and Enter opens the full article on publico.pt.
 
 ## Features
 
 - Browse the latest articles and the ones Público is currently featuring
-- Jump straight to any of 34 Público sections, each as its own root command
+- Jump straight to any of 33 Público sections, each as its own root command
 - Keep Público's headlines at the top of Raycast with a widget
 - Search by topic, person, place, or team, and get the articles filed under it
 - See each article's summary, author, publication date, and topic tags without leaving the list
@@ -27,7 +27,7 @@ Público is a Portuguese daily newspaper. This extension talks to Público's pub
 | `Browse Latest News`  | The latest articles from Público, newest first                                                     |
 | `Browse Popular News` | The articles Público is currently featuring                                                        |
 | `Browse Topic`        | Browse by topic, person, place, or team, for example `Benfica`, `Trump`, `inteligência artificial`  |
-| `Browse <Section>`    | 34 commands, one for each Público section, listed below                                            |
+| `Browse <Section>`    | 33 commands, one for each Público section, listed below                                            |
 
 Every list behaves the same way. Select an article to see its summary, author, publication date, and topics in the detail pane, then use one of these actions:
 
@@ -46,12 +46,12 @@ Each section is its own root command, named `Browse <Section>`, so you can bind 
 | -------------------- | ----------------------------------------------------------------------- |
 | News and politics    | Politics, Parliament, World, Europe, Brazil, Economy, Society, Local, Lisbon, Porto |
 | Knowledge and health | Science, Technology, Education, Health, Media                           |
-| Environment          | Environment, Azul, Ecosfera                                             |
+| Environment          | Environment, Azul                                                       |
 | Culture and life     | Culture, Ípsilon, Opinion, Sports, People, Ímpar, P3                    |
 | Travel and living    | Fugas, Travel, Food, Home, Cars                                         |
 | Multimedia           | Multimedia, Videos, Podcasts, Photo Gallery                             |
 
-Six keep their Portuguese names because they are Público mastheads rather than generic sections: `P3` (youth), `Ípsilon` (culture), `Fugas` (travel), `Azul` (oceans), `Ecosfera` (climate), and `Ímpar` (lifestyle). Each is still findable in English, since typing `travel`, `culture`, or `climate` surfaces them.
+Five keep their Portuguese names because they are Público mastheads rather than generic sections: `P3` (youth), `Ípsilon` (culture), `Fugas` (travel), `Azul` (oceans), and `Ímpar` (lifestyle). Each is still findable in English, since typing `travel`, `culture`, or `climate` surfaces them.
 
 The list lives in `src/sections.json`. To add or remove one, edit that file and run `npm run generate:sections`, which rewrites the command components, the `commands` block in `package.json`, and the widget's feed list.
 
@@ -59,7 +59,7 @@ The list lives in `src/sections.json`. To add or remove one, edit that file and 
 
 The Público widget puts up to 12 headlines at the top of Raycast, each with its picture and how long ago it was published (`12m`, `5h`, `3d`, then the date). Add it from `Manage Widgets`.
 
-It shows `Latest` by default. To follow something else, open the card's menu, choose `Configure Widget`, and pick `Popular` or any of the 34 sections. Click a headline to open it in your browser; its menu also copies the link or title, or opens the matching `Browse` command. If you have turned that command off in Raycast, the section's page on publico.pt opens instead. The widget refreshes every 15 minutes.
+It shows `Latest` by default. To follow something else, open the card's menu, choose `Configure Widget`, and pick `Popular` or any of the 33 sections. Click a headline to open it in your browser; its menu also copies the link or title, or opens the matching `Browse` command. If you have turned that command off in Raycast, the section's page on publico.pt opens instead. The widget refreshes every 15 minutes.
 
 ## Preferences
 

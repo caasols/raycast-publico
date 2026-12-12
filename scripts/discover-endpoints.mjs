@@ -50,12 +50,13 @@ const SECTION_SLUGS = [
   "media",
   "ambiente",
   "azul",
-  "ecosfera",
+  "ecosfera", // responds, but nothing new since 2023-12 (checked 2026-12)
   "educacao",
   "saude",
   "brasil",
   "parlamento",
-  "gente",
+  "gente", // responds, but all but abandoned; People uses "pessoas"
+  "pessoas",
   "tendencias",
   "viagens",
   "gastronomia",
