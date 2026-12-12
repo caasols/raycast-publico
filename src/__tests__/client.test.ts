@@ -14,6 +14,7 @@ import {
 } from "../api/client";
 import { DEFAULT_MAX_ARTICLES } from "../constants";
 import { Article } from "../api/type";
+import { getShortErrorMessage } from "../utils/errors";
 
 const article = (over: Partial<Article> = {}): Article =>
   ({ id: 98097, titulo: "t", url: "/u", ...over }) as Article;
@@ -267,6 +268,34 @@ describe("classifyError", () => {
 
   it("wraps non-Error thrown values with the context", () => {
     expect(classifyError("boom", "Ctx").message).toBe("Ctx: boom");
+  });
+});
+
+describe("short messages for the widget card", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("says to check the connection when there is none", () => {
+    const error = classifyError(new TypeError("fetch failed"), "Ctx");
+    expect(getShortErrorMessage(error)).toBe("Check your internet connection.");
+  });
+
+  it("says the request took too long on a timeout", () => {
+    const timeout = Object.assign(new Error("t"), { name: "TimeoutError" });
+    expect(getShortErrorMessage(classifyError(timeout, "Ctx"))).toBe(
+      "The request took too long.",
+    );
+  });
+
+  it("reports the HTTP status without the section slug", async () => {
+    vi.stubGlobal("fetch", async () => ({
+      ok: false,
+      status: 500,
+      statusText: "Server Error",
+    }));
+    const error = await fetchSection("politica").catch((e: unknown) => e);
+    expect(getShortErrorMessage(error)).toBe("Público returned HTTP 500.");
   });
 });
 

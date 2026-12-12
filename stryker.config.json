@@ -8,7 +8,9 @@
     "src/utils/**/*.ts",
     "src/preferences.ts",
     "src/constants.ts",
-    "src/sections.ts"
+    "src/sections.ts",
+    "src/widgetFeeds.ts",
+    "src/widgetActions.ts"
   ],
   "thresholds": {
     "high": 80,

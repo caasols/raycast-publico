@@ -3,9 +3,11 @@
 /**
  * Generate one Raycast command per section from src/sections.json.
  *
- * Writes a thin `src/section-{slug}.tsx` wrapper for each section and rewrites
- * the section command entries in package.json. Idempotent: re-run after editing
- * the registry. Non-section commands in package.json are left untouched.
+ * Writes a thin `src/section-{slug}.tsx` wrapper for each section, rewrites
+ * the section command entries in package.json, and rewrites the options of the
+ * `headlines` widget's `feed` dropdown (Latest, Popular, then every section).
+ * Idempotent: re-run after editing the registry. Non-section commands and the
+ * rest of the widget entry are left untouched.
  *
  *   npm run generate:sections
  */
@@ -54,6 +56,14 @@ function commandEntry(s) {
   };
 }
 
+// Dropdown values that are not section slugs. Mirrors LATEST_FEED and
+// POPULAR_FEED in src/widgetFeeds.ts; src/__tests__/manifest.test.ts keeps the
+// two in step.
+const FIXED_FEEDS = [
+  { title: "Latest", value: "latest" },
+  { title: "Popular", value: "popular" },
+];
+
 async function main() {
   /** @type {Section[]} */
   const sections = JSON.parse(
@@ -85,11 +95,30 @@ async function main() {
     (/** @type {{ name: string }} */ c) => !c.name.startsWith("section-"),
   );
   pkg.commands = [...nonSection, ...sections.map(commandEntry)];
+
+  // 4. Rewrite the headlines widget's feed options from the registry.
+  const widget = (pkg.widgets ?? []).find(
+    (/** @type {{ name: string }} */ w) => w.name === "headlines",
+  );
+  const feed = widget?.preferences?.find(
+    (/** @type {{ name: string }} */ p) => p.name === "feed",
+  );
+  if (!feed) {
+    throw new Error(
+      'package.json has no "headlines" widget with a "feed" preference; add it before generating',
+    );
+  }
+  feed.data = [
+    ...FIXED_FEEDS,
+    ...sections.map((s) => ({ title: s.title, value: s.slug })),
+  ];
+
   await writeFile(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
 
   console.log(
     `Generated ${sections.length} section commands ` +
-      `(${nonSection.length} core commands preserved).`,
+      `(${nonSection.length} core commands preserved) ` +
+      `and ${feed.data.length} widget feed options.`,
   );
 }
 

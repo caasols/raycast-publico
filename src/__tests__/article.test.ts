@@ -27,6 +27,7 @@ import {
   extractTags,
   getTagColor,
   getArticleIcon,
+  getArticleDate,
   FALLBACK_URL,
   DEFAULT_METADATA_PLACEHOLDER,
 } from "../utils/article";
@@ -67,6 +68,36 @@ describe("stripHtml", () => {
 
   it("passes through plain text unchanged", () => {
     expect(stripHtml("no html here")).toBe("no html here");
+  });
+
+  it("decodes decimal numeric entities, including astral emoji", () => {
+    // A live Culture title arrived as "&#129323; As melhores listas...".
+    expect(stripHtml("&#129323; As melhores listas")).toBe(
+      "\u{1F92B} As melhores listas",
+    );
+    expect(stripHtml("caf&#233;")).toBe("café");
+  });
+
+  it("decodes hex numeric entities", () => {
+    expect(stripHtml("&#x1F92B;")).toBe("\u{1F92B}");
+    expect(stripHtml("&#xE9;")).toBe("é");
+  });
+
+  it("leaves malformed or out-of-range numeric entities as written", () => {
+    // String.fromCodePoint throws RangeError past 0x10FFFF; a throw here
+    // would break rendering for every command and the widget.
+    expect(stripHtml("&#99999999; x")).toBe("&#99999999; x");
+    expect(stripHtml("&#x110000;")).toBe("&#x110000;");
+    expect(stripHtml("&#xZZ;")).toBe("&#xZZ;");
+  });
+
+  it("does not double-decode an escaped ampersand", () => {
+    // "&amp;#233;" is the literal text "&#233;", not an e-acute.
+    expect(stripHtml("&amp;#233;")).toBe("&#233;");
+  });
+
+  it("still decodes named entities alongside numeric ones", () => {
+    expect(stripHtml("a &amp; b &#39;c&#39;")).toBe("a & b 'c'");
   });
 });
 
@@ -480,5 +511,36 @@ describe("getArticleIcon", () => {
       "source",
       "globe-icon",
     );
+  });
+});
+
+// --- getArticleDate ---
+
+describe("getArticleDate", () => {
+  it("parses the data timestamp", () => {
+    const date = getArticleDate(
+      makeArticle({ data: "2026-12-11T16:30:04+00:00" }),
+    );
+    expect(date?.toISOString()).toBe("2026-12-11T16:30:04.000Z");
+  });
+
+  it("falls back to the time field", () => {
+    expect(
+      getArticleDate(makeArticle({ time: "2026-12-11T16:30:04+00:00" })),
+    ).not.toBeNull();
+  });
+
+  it("returns null for the API's 0001-01-01 no-date value", () => {
+    expect(
+      getArticleDate(makeArticle({ data: "0001-01-01T00:00:00" })),
+    ).toBeNull();
+  });
+
+  it("returns null when there is no timestamp", () => {
+    expect(getArticleDate(makeArticle())).toBeNull();
+  });
+
+  it("returns null for an unparseable timestamp", () => {
+    expect(getArticleDate(makeArticle({ data: "not-a-date" }))).toBeNull();
   });
 });

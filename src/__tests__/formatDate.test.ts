@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { formatDate, parseApiDate } from "../utils/formatDate";
+import { formatAge, formatDate, parseApiDate } from "../utils/formatDate";
 
 describe("formatDate", () => {
   it("formats a valid ISO date string", () => {
@@ -111,5 +111,33 @@ describe("formatDate output shape", () => {
     expect(formatDate("2026-08-04T18:30:03+01:00")).toBe(
       formatDate("2026-08-04T18:30:03"),
     );
+  });
+});
+
+describe("formatAge", () => {
+  // Local-time dates, so the dd/MM case does not depend on the machine's zone.
+  const now = new Date(2026, 11, 11, 12, 0);
+
+  it("shows minutes under an hour", () => {
+    expect(formatAge(new Date(2026, 11, 11, 11, 1), now)).toBe("59m");
+  });
+
+  it("switches to hours at 60 minutes", () => {
+    expect(formatAge(new Date(2026, 11, 11, 11, 0), now)).toBe("1h");
+    expect(formatAge(new Date(2026, 11, 10, 12, 1), now)).toBe("23h");
+  });
+
+  it("switches to days at 24 hours", () => {
+    expect(formatAge(new Date(2026, 11, 10, 12, 0), now)).toBe("1d");
+    expect(formatAge(new Date(2026, 11, 4, 12, 1), now)).toBe("6d");
+  });
+
+  it("shows the date from 7 days on, never a large day count", () => {
+    expect(formatAge(new Date(2026, 11, 4, 12, 0), now)).toBe("04/12");
+    expect(formatAge(new Date(2023, 11, 5, 7, 1), now)).toBe("05/12");
+  });
+
+  it("clamps a future timestamp to 0m", () => {
+    expect(formatAge(new Date(2026, 11, 11, 12, 5), now)).toBe("0m");
   });
 });
