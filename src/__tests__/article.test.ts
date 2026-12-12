@@ -79,6 +79,14 @@ describe("stripHtml", () => {
     expect(stripHtml("&#xZZ;")).toBe("&#xZZ;");
   });
 
+  it("shows the replacement character for codes that are not characters", () => {
+    // HTML parsers do the same; decoded as-is, these would be invisible.
+    expect(stripHtml("a&#0;b")).toBe("a\uFFFDb");
+    expect(stripHtml("a&#xD800;b")).toBe("a\uFFFDb");
+    expect(stripHtml("a&#xDFFF;b")).toBe("a\uFFFDb");
+    expect(stripHtml("&#xD7FF;&#xE000;")).toBe("\uD7FF\uE000");
+  });
+
   it("does not double-decode an escaped ampersand", () => {
     // "&amp;#233;" is the literal text "&#233;", not an e-acute.
     expect(stripHtml("&amp;#233;")).toBe("&#233;");

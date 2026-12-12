@@ -11,18 +11,27 @@ vi.mock("@raycast/utils", () => ({ useCachedPromise }));
 // Plain strings stand in for Raycast's components: the widget is called as a
 // function and the returned element tree is read, so nothing is rendered.
 vi.mock("@raycast/api", () => ({
-  Action: { OpenInBrowser: "Action.OpenInBrowser" },
+  Action: {
+    OpenInBrowser: "Action.OpenInBrowser",
+    CopyToClipboard: "Action.CopyToClipboard",
+  },
   ActionPanel: "ActionPanel",
   Color: {},
   Icon: { ArrowClockwise: "arrow-clockwise", List: "list" },
   LaunchType: { UserInitiated: "userInitiated" },
-  Widget: { List: "Widget.List", EmptyState: "Widget.EmptyState" },
+  Widget: {
+    List: Object.assign(() => null, { Item: "Widget.List.Item" }),
+    EmptyState: "Widget.EmptyState",
+  },
 }));
 
 vi.mock("../api/client", () => ({}));
 
 import { HeadlinesWidget } from "../components/HeadlinesWidget";
+import { formatDate } from "../utils/formatDate";
 import { resolveWidgetFeed } from "../widgetFeeds";
+
+type RowProps = { accessories: { text: string; tooltip?: string }[] };
 
 type Props = {
   title?: string;
@@ -67,5 +76,38 @@ describe("HeadlinesWidget card actions", () => {
       revalidate,
     });
     expect(cardActions().map((action) => action.title)).not.toContain("Retry");
+  });
+});
+
+describe("HeadlinesWidget rows", () => {
+  function firstRow(article: Record<string, unknown>): RowProps {
+    useCachedPromise.mockReturnValue({
+      data: [article],
+      error: undefined,
+      isLoading: false,
+      revalidate,
+    });
+    const card = HeadlinesWidget({
+      feed: resolveWidgetFeed("desporto"),
+    }) as ReactElement<{ children: ReactNode[] }>;
+    const row = card.props.children
+      .flat()
+      .filter((child) => isValidElement<RowProps>(child))
+      .find((child) => child.type === "Widget.List.Item");
+    return (row as ReactElement<RowProps>).props;
+  }
+
+  const article = { id: 1, titulo: "Título", url: "/2023/12/05/a" };
+
+  it("shows the full date and time when the age is hovered", () => {
+    const time = "2023-12-05T12:30:00";
+    const [age] = firstRow({ ...article, data: time }).accessories;
+    expect(age).toEqual({ text: "05/12/23", tooltip: formatDate(time) });
+    expect(age.tooltip).toMatch(/2023/);
+  });
+
+  it("shows no age when the article has no usable date", () => {
+    const row = firstRow({ ...article, data: "0001-01-01T00:00:00" });
+    expect(row.accessories).toEqual([]);
   });
 });

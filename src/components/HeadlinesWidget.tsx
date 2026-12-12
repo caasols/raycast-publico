@@ -6,6 +6,7 @@ import {
   getArticleDate,
   getArticleIcon,
   getArticleUrl,
+  resolvePublishedDate,
   stripHtml,
 } from "../utils/article";
 import { formatAge } from "../utils/formatDate";
@@ -83,7 +84,16 @@ export function HeadlinesWidget({ feed }: { feed: WidgetFeed }) {
               value: getArticleIcon(article),
               tooltip: article.rubrica?.trim() || feed.label,
             }}
-            accessories={date ? [{ text: formatAge(date, now) }] : []}
+            accessories={
+              date
+                ? [
+                    {
+                      text: formatAge(date, now),
+                      tooltip: resolvePublishedDate(article),
+                    },
+                  ]
+                : []
+            }
             actions={
               <ActionPanel>
                 <Action.OpenInBrowser url={url} />

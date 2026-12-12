@@ -24,6 +24,11 @@ function decodeEntity(match: string, dec?: string, hex?: string) {
     return named;
   }
   const code = dec !== undefined ? Number(dec) : parseInt(hex ?? "", 16);
+  // NUL and lone surrogates are not characters and would be invisible, so they
+  // become the replacement character, as in an HTML parser.
+  if (code === 0 || (code >= 0xd800 && code <= 0xdfff)) {
+    return "\uFFFD";
+  }
   return Number.isInteger(code) && code >= 0 && code <= MAX_CODE_POINT
     ? String.fromCodePoint(code)
     : match;
@@ -65,18 +70,17 @@ export function getArticleUrl(article: Article): string {
   return fixedUrl;
 }
 
+/** The article's raw timestamp, or null when the API left it empty or unset. */
+function getTimestamp(article: Article): string | null {
+  const timestamp = article.data ?? article.time;
+  return timestamp && !timestamp.includes(INVALID_DATE_PREFIX)
+    ? timestamp
+    : null;
+}
+
 export function resolvePublishedDate(article: Article): string {
-  const timestamp = article.data ?? article.time ?? "";
-
-  if (!timestamp) {
-    return UNKNOWN_DATE_PLACEHOLDER;
-  }
-
-  if (timestamp.includes(INVALID_DATE_PREFIX)) {
-    return UNKNOWN_DATE_PLACEHOLDER;
-  }
-
-  return formatDate(timestamp);
+  const timestamp = getTimestamp(article);
+  return timestamp ? formatDate(timestamp) : UNKNOWN_DATE_PLACEHOLDER;
 }
 
 /**
@@ -84,11 +88,8 @@ export function resolvePublishedDate(article: Article): string {
  * "0001-01-01" no-date value, or sent something unparseable.
  */
 export function getArticleDate(article: Article): Date | null {
-  const timestamp = article.data ?? article.time ?? "";
-  if (!timestamp || timestamp.includes(INVALID_DATE_PREFIX)) {
-    return null;
-  }
-  return parseApiDate(timestamp);
+  const timestamp = getTimestamp(article);
+  return timestamp ? parseApiDate(timestamp) : null;
 }
 
 export function cleanDescription(description?: string): string {
