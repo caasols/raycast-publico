@@ -557,23 +557,29 @@ describe("getArticleDate", () => {
 describe("buildDetailMarkdown", () => {
   const PHOTO = "https://imagens.publico.pt/imagens.aspx/1?tp=UH&db=&type=";
 
+  const spacer = (width: number, height: number) =>
+    `<img src="data:image/png;base64,[\\w+/=]+" width="${width}" height="${height}" align="right" />`;
+
   // The title line, with the invisible image that keeps its height fixed.
   const heading = (title: string) =>
     expect.stringMatching(
-      new RegExp(
-        `^## <img src="data:image/png;base64,[\\w+/=]+" width="1" height="72" align="left" />${title}<br clear="all" />$`,
-      ),
+      new RegExp(`^## ${spacer(1, 72)}${title}<br clear="all" />$`),
     );
 
-  it("puts the title on top and the photo right of the summary", () => {
+  it("puts the title on top and the photo right of the summary, with a gap", () => {
     const article = makeArticle({ multimediaPrincipal: PHOTO });
-    expect(
-      buildDetailMarkdown(article, "Title", "Summary").split("\n\n"),
-    ).toEqual([
-      heading("Title"),
-      `<img src="${PHOTO}" height="90" align="right" />`,
-      "Summary\n",
-    ]);
+    const [title, photo, summary, ...rest] = buildDetailMarkdown(
+      article,
+      "Title",
+      "Summary",
+    ).split("\n\n");
+    const [image, gap] = photo.split("\n");
+
+    expect(title).toEqual(heading("Title"));
+    expect(image).toBe(`<img src="${PHOTO}" height="80" align="right" />`);
+    expect(gap).toMatch(new RegExp(`^${spacer(12, 80)}$`));
+    expect(summary).toBe("Summary\n");
+    expect(rest).toEqual([]);
   });
 
   it("escapes characters that would end the image tag early", () => {

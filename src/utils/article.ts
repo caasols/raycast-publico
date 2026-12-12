@@ -244,18 +244,10 @@ export function getArticleIcon(article: Article): Image.ImageLike {
   return source ? { source } : { source: Icon.Globe, tintColor: "#1E90FF" };
 }
 
-const DETAIL_PHOTO_HEIGHT = 90;
-
-/** The photo as an image tag, or null without a usable web address. */
-function photoTag(article: Article): string | null {
-  const source = getArticleImageUrl(article);
-  if (!source || !/^https?:\/\//.test(source)) {
-    return null;
-  }
-  // Any of these would end the attribute or the tag early.
-  const url = source.replace(/[\s"<>]/g, encodeURIComponent);
-  return `<img src="${url}" height="${DETAIL_PHOTO_HEIGHT}" align="right" />`;
-}
+// With the gap, this leaves most summaries the five lines that fit above the
+// metadata. A taller photo is also wider, so more of them would be cut off.
+const DETAIL_PHOTO_HEIGHT = 80;
+const DETAIL_PHOTO_GAP = 12;
 
 // Three title lines. Nearly every Público title fits, so the summary stays put.
 const DETAIL_TITLE_HEIGHT = 72;
@@ -264,14 +256,31 @@ const DETAIL_TITLE_HEIGHT = 72;
 const TRANSPARENT_PIXEL =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOoqKhgAAAEPQFpm6oNkwAAAABJRU5ErkJggg==";
 
+/** An invisible image that keeps space free. Raycast strips styles. */
+function spacerTag(width: number, height: number): string {
+  return `<img src="${TRANSPARENT_PIXEL}" width="${width}" height="${height}" align="right" />`;
+}
+
+/** The photo and the gap to its left, or null without a usable web address. */
+function photoMarkdown(article: Article): string | null {
+  const source = getArticleImageUrl(article);
+  if (!source || !/^https?:\/\//.test(source)) {
+    return null;
+  }
+  // Any of these would end the attribute or the tag early.
+  const url = source.replace(/[\s"<>]/g, encodeURIComponent);
+  return [
+    `<img src="${url}" height="${DETAIL_PHOTO_HEIGHT}" align="right" />`,
+    spacerTag(DETAIL_PHOTO_GAP, DETAIL_PHOTO_HEIGHT),
+  ].join("\n");
+}
+
 /**
- * The title, in a space that is always three lines tall. Raycast strips styles,
- * so an invisible image beside the title holds the height, and the line break
- * makes what follows start below that image.
+ * The title, in a space that is always three lines tall: the spacer holds the
+ * height, and the line break makes what follows start below it.
  */
 function headingMarkdown(title: string): string {
-  const spacer = `<img src="${TRANSPARENT_PIXEL}" width="1" height="${DETAIL_TITLE_HEIGHT}" align="left" />`;
-  return `## ${spacer}${title}<br clear="all" />`;
+  return `## ${spacerTag(1, DETAIL_TITLE_HEIGHT)}${title}<br clear="all" />`;
 }
 
 /**
@@ -285,7 +294,7 @@ export function buildDetailMarkdown(
   title: string,
   summary: string,
 ): string {
-  const photo = photoTag(article);
+  const photo = photoMarkdown(article);
   return [headingMarkdown(title), photo, `${summary}\n`]
     .filter(Boolean)
     .join("\n\n");
