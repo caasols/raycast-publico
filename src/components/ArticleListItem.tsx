@@ -14,6 +14,8 @@ import {
   resolvePublishedDate,
   TRANSPARENT_PIXEL,
 } from "../utils/article";
+import { opensArticlesInRaycast } from "../preferences";
+import { ReadArticle } from "./ReadArticle";
 import { MAX_TAGS, SUMMARY_PLACEHOLDER, UNTITLED_ARTICLE } from "../constants";
 
 interface ArticleListItemProps {
@@ -81,6 +83,32 @@ function ArticleListItemComponent({
     summary || SUMMARY_PLACEHOLDER,
   );
 
+  // Raycast runs the first action on Enter and the second on Cmd Enter.
+  const openActions = [
+    <Action.Push
+      key="read"
+      title="Read Article"
+      icon={Icon.Book}
+      target={
+        <ReadArticle
+          article={{
+            ...article,
+            autores: enrichedArticle?.autores ?? article.autores,
+            descricao: summarySource,
+          }}
+        />
+      }
+    />,
+    <Action.OpenInBrowser
+      key="browser"
+      title="Open in Browser"
+      url={articleUrl}
+    />,
+  ];
+  if (!opensArticlesInRaycast()) {
+    openActions.reverse();
+  }
+
   return (
     <List.Item
       id={itemId}
@@ -126,7 +154,7 @@ function ArticleListItemComponent({
       }
       actions={
         <ActionPanel>
-          <Action.OpenInBrowser title="Open in Browser" url={articleUrl} />
+          {openActions}
           <Action.CopyToClipboard
             title="Copy URL"
             content={articleUrl}

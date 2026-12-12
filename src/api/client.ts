@@ -281,6 +281,61 @@ export function getArticleId(article: Article): string | null {
   return article?.id ? String(article.id) : null;
 }
 
+/** Whether this is an article's address on publico.pt, and safe to read. */
+function isArticlePage(url: string): boolean {
+  try {
+    const { protocol, hostname, pathname } = new URL(url);
+    return (
+      protocol === "https:" &&
+      (hostname === "publico.pt" || hostname.endsWith(".publico.pt")) &&
+      // robots.txt asks every automated reader to stay off the search page.
+      !pathname.startsWith("/pesquisa")
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Fetch an article's public page, as a visitor who isn't signed in gets it.
+ * Only for the one article the user asked to read, never ahead of time.
+ */
+export async function fetchArticlePage(url: string): Promise<string> {
+  const context = "Unable to load article";
+
+  try {
+    if (!isArticlePage(url)) {
+      throw new FeedError(
+        `${context}: ${url} is not on publico.pt`,
+        "This address can't be read in Raycast.",
+      );
+    }
+
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      headers: { ...REQUEST_HEADERS, Accept: "text/html" },
+      credentials: "omit",
+    });
+
+    // The firewall answers with an empty 202 that only a browser can solve.
+    if (response.status === 202 || response.headers.has("x-amzn-waf-action")) {
+      throw new FeedError(
+        `${context}: blocked by Público's firewall`,
+        "Público only opens this page in a browser right now.",
+      );
+    }
+    if (!response.ok) {
+      throw new FeedError(
+        `${context}: HTTP ${response.status} ${response.statusText}`,
+        `Público returned HTTP ${response.status}.`,
+      );
+    }
+    return await response.text();
+  } catch (error) {
+    throw classifyError(error, context);
+  }
+}
+
 // Fetch article detail by ID
 export async function fetchArticleDetail(
   articleId: string,

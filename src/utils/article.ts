@@ -209,7 +209,7 @@ export function extractTags(tags: Article["tags"]): string[] {
 }
 
 /** The article's main photo, or null when Público sent none. */
-function getArticleImageUrl(article: Article): string | null {
+export function getArticleImageUrl(article: Article): string | null {
   const main = article.multimediaPrincipal;
   if (main && typeof main === "string") {
     return main;

@@ -653,6 +653,24 @@
   ],
   "preferences": [
     {
+      "name": "openArticlesIn",
+      "title": "Open Articles In",
+      "description": "What Enter does on an article in a list. Cmd Enter does the other. The widgets always open the browser.",
+      "type": "dropdown",
+      "required": false,
+      "default": "raycast",
+      "data": [
+        {
+          "title": "Raycast",
+          "value": "raycast"
+        },
+        {
+          "title": "Browser",
+          "value": "browser"
+        }
+      ]
+    },
+    {
       "name": "maxArticles",
       "title": "Max Articles",
       "description": "Maximum articles to show in each list.",
@@ -677,7 +695,8 @@
   ],
   "dependencies": {
     "@raycast/api": "^2.16.1",
-    "@raycast/utils": "^2.3.3"
+    "@raycast/utils": "^2.3.3",
+    "node-html-parser": "^9.0.20"
   },
   "overrides": {
     "qs": "^6.15.3"

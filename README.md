@@ -8,7 +8,7 @@ Read the headlines from [Público](https://www.publico.pt/), the Portuguese dail
 
 ![Browse Popular News: the article list on the left, the selected article's summary, author, date, and topics on the right](./media/publico-hero.png)
 
-Each article's photo, summary, author, date, and topics appear inside Raycast, and `Enter` opens the full article on publico.pt. You don't need an account or an API key.
+Each article's photo, summary, author, date, and topics appear inside Raycast, and you can read the article in Raycast or open it on publico.pt. You don't need an account or an API key.
 
 ## Install
 
@@ -22,6 +22,7 @@ Get it from the [Raycast Store](https://www.raycast.com/caasols/publico). To run
 - A separate command for each of 33 Público sections
 - Search by topic, person, place, or team
 - Each article's photo, summary, author, publication date, and topic tags beside the list
+- Articles you can read inside Raycast: the full text of free ones, and the opening of those for subscribers
 - Actions to open an article in your browser or copy its URL or title
 - A setting for how many articles lists load: 10, 25, or 50
 - Commands you can find in English or Portuguese: `desporto` finds Sports and `saúde` finds Health
@@ -39,10 +40,19 @@ Select an article in any list to see its details, then use one of these actions:
 
 | Action            | Shortcut       | What it does                                     |
 | ----------------- | -------------- | ------------------------------------------------ |
-| `Open in Browser` | `Enter`        | Opens the article on publico.pt                  |
+| `Read Article`    | `Enter`        | Shows the article inside Raycast                 |
+| `Open in Browser` | `Cmd Enter`    | Opens the article on publico.pt                  |
 | `Copy URL`        | `Cmd C`        | Copies the article link                          |
 | `Copy Title`      | `Cmd Shift C`  | Copies the article title                         |
 | `Refresh`         | `Cmd R`        | Refetches the current feed                       |
+
+If you'd rather go straight to publico.pt, set `Open Articles In` to `Browser` in the extension's preferences. `Enter` and `Cmd Enter` then swap.
+
+### Reading an article
+
+`Read Article` shows what Público shows a visitor who isn't signed in. A free article appears in full. One for subscribers stops where Público stops it, with a link to continue on publico.pt. The extension can't sign in, so a Público subscription doesn't unlock more here.
+
+Videos and tables don't appear in Raycast. When an article has them, a line at the end says so.
 
 ### Sections
 
@@ -117,6 +127,7 @@ Only `Topic` is required, and only if you add the `Público Topic` widget.
 
 | Preference     | Value                                                                  |
 | -------------- | ---------------------------------------------------------------------- |
+| `Open Articles In` | What `Enter` does on an article in a list: `Raycast` (default) or `Browser`. The widgets always open the browser. |
 | `Max Articles` | How many articles a list requests: `10` (default), `25`, or `50`. |
 | `Feed`         | What the `Público` widget shows: `Latest` (default), `Popular`, or a section. Set it under `Configure Widget`. |
 | `Topic`        | The topic the `Público Topic` widget follows. Set it under `Configure Widget`. |
@@ -137,11 +148,11 @@ This command used to be called `Browse Topic`, and typing that in Raycast still 
 
 ## Privacy and limits
 
-The extension is read-only and anonymous. It reads Público's public JSON API (`https://www.publico.pt/api`), sends no credentials, has no telemetry, and contacts no host other than `publico.pt`.
+The extension is read-only and anonymous. It reads Público's public JSON API (`https://www.publico.pt/api`) and, when you choose `Read Article`, that article's public page. It sends no credentials, has no telemetry, and contacts no host other than `publico.pt`.
 
 - A list can load at most 50 articles, the most Público's API returns for one request.
 - Each widget shows at most 12 headlines, whatever `Max Articles` is set to. Without a connection, it keeps showing the last headlines it loaded.
-- The full text of an article is only on publico.pt. The API returns only a summary of about 150 characters.
+- The extension doesn't save the text of articles you read. If Público's site doesn't let Raycast load a page, you see the summary and a link instead.
 
 ## Development
 
