@@ -59,7 +59,7 @@ The list lives in `src/sections.json`. To add or remove one, edit that file and 
 
 The Público widget puts up to 12 headlines at the top of Raycast, each with its picture and how long ago it was published (`12m`, `5h`, `3d`, then the date). Add it from `Manage Widgets`.
 
-It shows `Latest` by default. To follow something else, open the card's menu, choose `Configure Widget`, and pick `Popular` or any of the 34 sections. Click a headline to open it in your browser; its menu also copies the link or title, or opens the matching `Browse` command. The widget refreshes every 15 minutes.
+It shows `Latest` by default. To follow something else, open the card's menu, choose `Configure Widget`, and pick `Popular` or any of the 34 sections. Click a headline to open it in your browser; its menu also copies the link or title, or opens the matching `Browse` command. If you have turned that command off in Raycast, the section's page on publico.pt opens instead. The widget refreshes every 15 minutes.
 
 ## Preferences
 

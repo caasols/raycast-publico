@@ -9,7 +9,7 @@ import {
   stripHtml,
 } from "../utils/article";
 import { formatAge } from "../utils/formatDate";
-import { getErrorMessage } from "../utils/errors";
+import { getShortErrorMessage } from "../utils/errors";
 import { UNTITLED_ARTICLE } from "../constants";
 
 function BrowseAction({ feed }: { feed: WidgetFeed }) {
@@ -34,7 +34,7 @@ export function HeadlinesWidget({ feed }: { feed: WidgetFeed }) {
 
   const now = new Date();
   const articles = (data ?? []).slice(0, WIDGET_ITEM_LIMIT);
-  const errorMessage = getErrorMessage(error);
+  const errorMessage = getShortErrorMessage(error);
 
   return (
     <Widget.List

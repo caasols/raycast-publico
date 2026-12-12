@@ -2,15 +2,17 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // vi.mock is hoisted above every const, so the shared mocks go through
 // vi.hoisted (see preferences.test.ts for the same pattern).
-const { launchCommand, open } = vi.hoisted(() => ({
+const { launchCommand, open, showHUD } = vi.hoisted(() => ({
   launchCommand: vi.fn(async () => {}),
   open: vi.fn(async () => {}),
+  showHUD: vi.fn(async () => {}),
 }));
 
 vi.mock("@raycast/api", () => ({
   LaunchType: { UserInitiated: "userInitiated" },
   launchCommand,
   open,
+  showHUD,
 }));
 
 vi.mock("../api/client", () => ({}));
@@ -30,14 +32,27 @@ describe("openBrowseCommand", () => {
       type: "userInitiated",
     });
     expect(open).not.toHaveBeenCalled();
+    expect(showHUD).not.toHaveBeenCalled();
   });
 
-  it("opens the feed's page on Público when the command can't launch", async () => {
-    // launchCommand rejects when the command does not exist or is disabled.
-    launchCommand.mockRejectedValueOnce(new Error("Command is disabled"));
-    await expect(
-      openBrowseCommand(resolveWidgetFeed("desporto")),
-    ).resolves.toBeUndefined();
+  it("opens the feed's page and says so when the command is turned off", async () => {
+    // The message Raycast rejects with for a command disabled in its settings.
+    launchCommand.mockRejectedValueOnce(
+      new Error("No enabled command: caasols/publico/section-desporto"),
+    );
+    await openBrowseCommand(resolveWidgetFeed("desporto"));
     expect(open).toHaveBeenCalledWith("https://www.publico.pt/desporto");
+    expect(showHUD).toHaveBeenCalledWith(
+      "Browse Sports is turned off in Raycast, so this opened publico.pt",
+    );
+  });
+
+  it("does not claim the command is turned off for any other failure", async () => {
+    launchCommand.mockRejectedValueOnce(new Error("Something else"));
+    await openBrowseCommand(resolveWidgetFeed("desporto"));
+    expect(open).toHaveBeenCalledWith("https://www.publico.pt/desporto");
+    expect(showHUD).toHaveBeenCalledWith(
+      "Couldn't open Browse Sports, so this opened publico.pt",
+    );
   });
 });

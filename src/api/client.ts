@@ -1,5 +1,6 @@
 import { Article } from "./type";
 import { DEFAULT_MAX_ARTICLES } from "../constants";
+import { FeedError } from "../utils/errors";
 
 const BASE_URL = "https://www.publico.pt/api";
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -56,8 +57,9 @@ export function classifyError(error: unknown, context: string): Error {
       return error;
     }
     if (error.name === "TimeoutError") {
-      return new Error(
+      return new FeedError(
         `${context}: the request took too long. Please try again.`,
+        "The request took too long.",
       );
     }
     // Network errors (DNS failure, connection refused, etc.) surface as
@@ -65,8 +67,9 @@ export function classifyError(error: unknown, context: string): Error {
     // TypeError would otherwise be reported to the user as a network problem
     // with its real message discarded.
     if (error instanceof TypeError) {
-      return new Error(
+      return new FeedError(
         `${context}: could not connect. Please check your internet connection.`,
+        "Check your internet connection.",
         { cause: error },
       );
     }
@@ -92,8 +95,9 @@ export async function fetchArticleList(
     });
 
     if (!response.ok) {
-      throw new Error(
+      throw new FeedError(
         `${context}: HTTP ${response.status} ${response.statusText}`,
+        `Público returned HTTP ${response.status}.`,
       );
     }
 
