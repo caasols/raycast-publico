@@ -6,11 +6,12 @@ const CHANGELOG = readFileSync(join(process.cwd(), "CHANGELOG.md"), "utf8");
 const HEADINGS = CHANGELOG.split("\n").filter((line) => line.startsWith("## "));
 
 describe("changelog", () => {
-  it("has exactly one unreleased placeholder", () => {
+  it("has at most one unreleased placeholder", () => {
     // Raycast substitutes {PR_MERGE_DATE} on merge. Two placeholders would
     // resolve to the same date and read as two releases shipping at once.
+    // Between releases there is none, because the last entry is dated.
     const count = CHANGELOG.split("{PR_MERGE_DATE}").length - 1;
-    expect(count).toBe(1);
+    expect(count).toBeLessThanOrEqual(1);
   });
 
   it("gives every entry a bracketed title", () => {
