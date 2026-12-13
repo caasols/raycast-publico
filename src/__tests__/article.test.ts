@@ -42,6 +42,19 @@ describe("stripHtml", () => {
     expect(stripHtml("no&nbsp;break")).toBe("no break");
   });
 
+  it("decodes the named accents Público writes in summaries", () => {
+    expect(
+      stripHtml(
+        "<p>H&aacute; n&uacute;meros, &Eacute; a informa&ccedil;&atilde;o</p>",
+      ),
+    ).toBe("Há números, É a informação");
+    expect(stripHtml("&ldquo;1.&ordf;&rdquo;")).toBe("\u201c1.ª\u201d");
+  });
+
+  it("leaves a name that is not an entity as written", () => {
+    expect(stripHtml("R&foo; &constructor;")).toBe("R&foo; &constructor;");
+  });
+
   it("handles combined tags and entities", () => {
     expect(stripHtml("<p>A &amp; B</p>")).toBe("A & B");
   });

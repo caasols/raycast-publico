@@ -1,28 +1,21 @@
 import { Icon, Image } from "@raycast/api";
+import { parse } from "node-html-parser";
 import { formatDate, parseApiDate } from "./formatDate";
 import { Article, AuthorLike, TagLike } from "../api/type";
 import { sidePhotoMarkdown, spacerTag } from "./sidePhoto";
 
-const HTML_ENTITIES: Record<string, string> = {
-  "&amp;": "&",
-  "&lt;": "<",
-  "&gt;": ">",
-  "&quot;": '"',
-  "&apos;": "'",
-  "&nbsp;": " ",
-};
-
-const ENTITY_PATTERN =
-  /&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|(?:amp|lt|gt|quot|apos|nbsp));/g;
+const ENTITY_PATTERN = /&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|[a-zA-Z][a-zA-Z0-9]*);/g;
 const MAX_CODE_POINT = 0x10ffff;
 
+// Summaries arrive with named entities such as "&eacute;". The parser knows all
+// of them and leaves other names as written.
+//
 // Titles arrive with numeric entities such as "&#129323;" (an emoji).
 // String.fromCodePoint throws past U+10FFFF, so an out-of-range entity is
 // left as written rather than breaking the render.
 function decodeEntity(match: string, dec?: string, hex?: string) {
-  const named = HTML_ENTITIES[match];
-  if (named !== undefined) {
-    return named;
+  if (dec === undefined && hex === undefined) {
+    return match === "&nbsp;" ? " " : parse(match).text;
   }
   const code = dec !== undefined ? Number(dec) : parseInt(hex ?? "", 16);
   // NUL and lone surrogates are not characters and would be invisible, so they

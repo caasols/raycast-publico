@@ -54,7 +54,7 @@ If you'd rather go straight to publico.pt, set `Open Articles In` to `Browser` i
 
 The extension can't sign in, so a Público subscription doesn't unlock more here.
 
-Videos, tables, and interactive boxes don't appear in Raycast. When an article has them, a line at the end says so. If Raycast can't load the page, you see the summary and a link instead.
+Videos, tables, and interactive boxes don't appear in Raycast. When an article has them, a line at the end says so. A photo gallery shows its main photo, with a link to see them all on publico.pt. If Raycast can't load the page, you see the summary and a link instead.
 
 ### Sections
 

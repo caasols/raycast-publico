@@ -238,6 +238,71 @@ describe("buildReaderMarkdown", () => {
     expect(md).toContain("Raycast can't show the text of this article.");
   });
 
+  it("puts the summary above an opening that is only links", () => {
+    const links = text('<ul><li><a href="/b">Outra [notícia]</a></li></ul>');
+    const md = buildReaderMarkdown({
+      ...base,
+      page: { access: "subscribers", markdown: links, hasOmissions: false },
+    });
+    expect(md).toContain(`Resumo.\n\n${links}\n\n---`);
+    expect(md).not.toContain("Raycast can't show the text");
+  });
+
+  it("leaves the summary out when there are words beside the links", () => {
+    const md = buildReaderMarkdown({
+      ...base,
+      page: { ...free, markdown: text('<p>Ver <a href="/b">isto</a></p>') },
+    } as never);
+    expect(md).not.toContain("Resumo.");
+  });
+
+  describe("for a photo gallery", () => {
+    const gallery = {
+      ...base,
+      url: "https://www.publico.pt/2026/12/13/fotogaleria/a-1",
+    };
+    const photos = `[See all the photos on publico.pt](${gallery.url})`;
+
+    it("links to the rest of the photos after the text", () => {
+      const md = buildReaderMarkdown({ ...gallery, page: free as never });
+      expect(md.endsWith(`Texto.\n\n---\n\n${photos}`)).toBe(true);
+    });
+
+    it("shows the summary and the link when there is no text", () => {
+      const md = buildReaderMarkdown({
+        ...gallery,
+        page: { ...free, markdown: "" } as never,
+      });
+      expect(md.endsWith(`Resumo.\n\n---\n\n${photos}`)).toBe(true);
+    });
+
+    it("links to the photos when the page doesn't say who can read it", () => {
+      const md = buildReaderMarkdown({
+        ...gallery,
+        page: { ...free, access: "unknown" } as never,
+      });
+      expect(md.endsWith(photos)).toBe(true);
+    });
+
+    it("doesn't promise the photos of a subscriber gallery", () => {
+      const md = buildReaderMarkdown({
+        ...gallery,
+        page: { ...free, access: "subscribers" } as never,
+      });
+      expect(md).toContain("[Continue on publico.pt]");
+      expect(md).not.toContain("See all the photos");
+    });
+
+    it("doesn't take a word in the address for a gallery", () => {
+      const md = buildReaderMarkdown({
+        ...base,
+        url: "https://www.publico.pt/2026/12/13/noticia/fotogaleria-2",
+        page: free as never,
+      });
+      expect(md).not.toContain("See all the photos");
+    });
+  });
+
   it("falls back to the summary and the reason after a failure", () => {
     const md = buildReaderMarkdown({ ...base, errorMessage: "No connection." });
     expect(md).toContain("Resumo.");

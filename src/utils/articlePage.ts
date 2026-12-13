@@ -271,6 +271,20 @@ export function parseArticlePage(html: string): ArticlePage {
   return { access, markdown, hasOmissions: converter.hasOmissions };
 }
 
+/**
+ * Whether the text has no words of its own. Some subscriber articles open with
+ * a list of related stories and stop there.
+ */
+function isOnlyLinks(markdown: string): boolean {
+  const rest = markdown.replace(/\[(?:\\.|[^\]\\])*\]\([^)]*\)/g, "");
+  return !/\p{L}/u.test(rest);
+}
+
+/** Público's photo galleries have their own place in the address. */
+function isPhotoGallery(url: string): boolean {
+  return url.includes("/fotogaleria/");
+}
+
 interface ReaderContent {
   title: string;
   byline: string;
@@ -287,7 +301,13 @@ interface ReaderContent {
 export function buildReaderMarkdown(content: ReaderContent): string {
   const { page, errorMessage, summary, url } = content;
   const link = (label: string) => `[${label}](${webAddress(url) ?? SITE})`;
-  const hasText = Boolean(page?.markdown);
+  const text = page?.markdown ?? "";
+  const hasText = Boolean(text);
+  // Público sends one photo per gallery; the others are only on its page.
+  const isGallery = isPhotoGallery(url);
+  const readLabel = isGallery
+    ? "See all the photos on publico.pt"
+    : "Read on publico.pt";
 
   const ending: string[] = [];
   if (errorMessage) {
@@ -296,10 +316,10 @@ export function buildReaderMarkdown(content: ReaderContent): string {
       link("Read on publico.pt"),
     );
   } else if (page && !hasText) {
-    ending.push(
-      "Raycast can't show the text of this article.",
-      link("Read on publico.pt"),
-    );
+    if (!isGallery) {
+      ending.push("Raycast can't show the text of this article.");
+    }
+    ending.push(link(readLabel));
   } else if (page) {
     if (page.hasOmissions) {
       ending.push(
@@ -314,10 +334,10 @@ export function buildReaderMarkdown(content: ReaderContent): string {
     } else if (page.access === "unknown") {
       ending.push(
         "There may be more of this article on publico.pt.",
-        link("Continue on publico.pt"),
+        link(isGallery ? readLabel : "Continue on publico.pt"),
       );
     } else {
-      ending.push(link("Read on publico.pt"));
+      ending.push(link(readLabel));
     }
   }
 
@@ -325,7 +345,8 @@ export function buildReaderMarkdown(content: ReaderContent): string {
     `# ${escapeMarkdown(content.title)}`,
     escapeMarkdown(content.byline),
     sidePhotoMarkdown(webAddress(content.photoUrl ?? undefined), MAIN_PHOTO),
-    hasText ? page?.markdown : escapeMarkdown(summary),
+    isOnlyLinks(text) ? escapeMarkdown(summary) : null,
+    text,
     ...(ending.length ? ["---", ...ending] : []),
   ]
     .filter(Boolean)
