@@ -6,7 +6,7 @@
 
 Read the headlines from [Público](https://www.publico.pt/), the Portuguese daily newspaper, in Raycast. Keep the latest ones in a widget at the top of the window, open any section with its own command, or search by topic. Free articles open in full without leaving Raycast.
 
-![Browse Popular News: the article list on the left, the selected article's summary, author, date, and topics on the right](./media/publico-hero.png)
+![Search News with cinema typed in: the matching articles on the left, the selected one's summary, photo, author, date, and topics on the right](./media/publico-hero.png)
 
 You don't need an account or an API key.
 
@@ -52,6 +52,8 @@ If you'd rather go straight to publico.pt, set `Open Articles In` to `Browser` i
 
 `Read Article` shows what Público shows a visitor who isn't signed in. A free article appears in full. One for subscribers stops where Público stops it, with a link to continue on publico.pt. Press `Enter` in either one to open it in your browser.
 
+![Read Article: an article's title, author, date, and text inside Raycast, with its photo on the right](./media/publico-article.png)
+
 The extension can't sign in, so a Público subscription doesn't unlock more here.
 
 Videos, tables, and interactive boxes don't appear in Raycast. When an article has them, a line at the end says so. A photo gallery shows its main photo, with a link to see them all on publico.pt. If Raycast can't load the page, you see the summary and a link instead.
@@ -85,9 +87,9 @@ Both widgets need Raycast 2.16 or later. They show up to 12 headlines, each with
 
 Click a headline to open it in your browser. Hover over its picture to see what the story is about, or over its age to see the full date and time.
 
-### Público
+![Both widgets side by side at the top of Raycast: the latest news on the left, and stories about cinema on the right](./media/publico-widget.png)
 
-![The Público widget at the top of Raycast: nine headlines in three columns, each with its picture and how long ago it was published](./media/publico-widget.png)
+### Público
 
 Shows the latest news, the popular articles, or one section.
 
