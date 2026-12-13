@@ -152,7 +152,7 @@ This command used to be called `Browse Topic`, and typing that in Raycast still 
 
 The extension is read-only and anonymous. It reads Público's public JSON API (`https://www.publico.pt/api`) and, when you choose `Read Article`, that article's public page. It sends no credentials and has no telemetry. All its requests go to `publico.pt`, and photos load from wherever Público hosts them.
 
-- A list can load at most 50 articles, the most Público's API returns for one request.
+- A list can load at most 50 articles.
 - Each widget shows at most 12 headlines, whatever `Max Articles` is set to. Without a connection, it keeps showing the last headlines it loaded.
 - The extension doesn't save the text of articles you read.
 
